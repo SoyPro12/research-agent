@@ -3,6 +3,12 @@
 Newest first. Every engine change bumps `VERSION` and adds an entry here.
 Versioning: MAJOR = new workflow or report format, MINOR = new step or rule, PATCH = wording fix.
 
+## v1.3.0 - 2026-11-26
+- Researchers must not cite a search engine's summary, answer box or "search synthesis" (or a search results URL) as a source: cite the underlying page or leave the claim out.
+- Synthesis replaces any such entry with the underlying page if it can be fetched, otherwise drops it and claims resting only on it, and notes it in runs.md.
+- Why: in the v1.2.0 benchmark run one researcher bundled two "search synthesis" entries as sources.
+- Evals unchanged, so scores stay comparable with v1.2.0.
+
 ## v1.2.0 - 2026-11-26
 - Researcher output rules: one source per line (never grouped), access tag at the end of the Sources line, not in Findings.
 - Researchers always run at least 3 searches of their own.

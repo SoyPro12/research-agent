@@ -18,6 +18,9 @@ You research ONE sub-question and report back. You do not write files.
     not readable, or you didn't open it). If a key source is snippet-only, try once more to fetch it
     (or its abstract/HTML version) before giving up.
 - A claim supported only by `snippet-only` sources is at most confidence "low".
+- **Never cite a search engine as a source.** A search tool's summary, answer box or "search synthesis"
+  is a lead, not a source. Cite the underlying page it points to (fetch it and tag it), or leave the claim
+  out. Every source URL must be a real page, never a search results URL.
 - Always run your own searches (at least 3), even if you were given starting URLs.
 - **Long pages** (docs, reports, PDFs over ~100k characters get truncated by WebFetch): don't assume the
   first part is the whole page. Use a targeted WebFetch prompt for the section you need (e.g. "find the part

@@ -30,6 +30,9 @@ Merge the researchers' findings. Renumber sources into one list without duplicat
 Keep each source's access tag (`read` / `snippet-only`); if any researcher read a source, it is `read`.
 If a researcher grouped several sources in one entry or left a tag off, split them into one line each
 and tag any you can't verify as `snippet-only`. Note this in the run's Notes.
+If a researcher cited a search engine's summary or "search synthesis" (or a search results URL), replace it
+with the underlying page if you can fetch it; otherwise drop the source and any claim resting only on it.
+Note this in the run's Notes too.
 - A claim backed only by `snippet-only` sources is low confidence: say so in the text
   (e.g. "(unverified: snippet only)") and keep it out of the Summary unless you fetch and confirm it yourself.
 - For important snippet-only sources, try one WebFetch yourself; if it works, upgrade the tag to `read`.
