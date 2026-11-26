@@ -21,6 +21,7 @@ One upgrade = one idea = one commit. Never mix an engine change with topic resea
    - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test-check.ps1` must pass.
    - Re-run the research skill on the benchmark topic as an update run.
    - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\check.ps1` must print PASS.
-7. **Judge.** Compare the new eval score and the report with the baseline. Show the user both scores and
+7. **Judge.** Compare the new eval score, the `counts:` line in runs.md Notes (read share, verify verdicts,
+   merges, drops, tokens) and the report with the baseline. Show the user both scores, both counts lines and
    2-3 concrete differences. Keep the change only if it is not worse; otherwise `git switch -` and delete the branch.
 8. **Commit** (when kept): `engine vX.Y.Z: <idea>`. Remove the idea from `ideas.md`. Tell the user how to merge the branch.

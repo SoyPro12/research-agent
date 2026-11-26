@@ -3,6 +3,19 @@
 Newest first. Every engine change bumps `VERSION` and adds an entry here.
 Versioning: MAJOR = new workflow or report format, MINOR = new step or rule, PATCH = wording fix.
 
+## v1.10.0 - 2026-11-26
+- runs.md Notes start with a fixed judge-free counts line: `counts: researchers R, sources +N (T total), read X/N, verify S/P/N/U, merged M, dropped D, tokens ~Kk.` (SKILL.md step 7). `/upgrade-engine` step 7 compares these counts as well as the eval score.
+- `check.ps1` fails on a runs.md row from engine v1.10.0 on whose Notes don't start with `counts: ... read X/Y ... verify S/P/N/U`; older rows are not checked. 6 new test cases (`test-check.ps1`: 44 in total).
+- Why: the 11/11 checklist has been saturated for 6 benchmark runs, so it can't show whether a change helped. The counts were already in the free-text Notes but in a different shape each run.
+- Evals unchanged.
+- Benchmark run: 11/11 (same as v1.9.0). First counts line: researchers 5, sources +23 (211 total), read 16/23, verify 16/5/0/0, merged 17, dropped 4, tokens ~194k (summed from the subagent completion notifications). v1.9.0 equivalent, reconstructed from its free-text Notes: researchers 5, +24 (188), read 18/24, verify 11/7/0/0, merged 1, dropped 3, tokens not logged. The "harder or more benchmark topics" half of the idea stays in ideas.md as the holdout-topic idea.
+
+## v1.9.0 - 2026-11-26
+- Update runs: no "New:" / "New (vX run):" labels in Summary or Findings. The body is one current report; what is new goes only in "What changed since last run", which is replaced each run (SKILL.md step 4).
+- `check.ps1` fails on a "New" label (`**New:`, `**New (...):`, `- New:`) outside the "What changed" section. 6 new test cases (`test-check.ps1`: 38 in total).
+- Why: the v1.8.0 run had to strip the previous run's "New:" labels by hand with sed; they pile up across runs and blur which content is from which run.
+- Evals unchanged.
+
 ## v1.8.0 - 2026-11-26
 - Run marker: SKILL.md step 1 writes `.research-running` (the topic slug), step 7 deletes it. The Stop hook exits 0 when no marker exists, so it no longer blocks turns outside a run (gitignored, with the hook's `.research-running.blocks` counter).
 - `check.ps1 -Topic <slug>`: checks only that topic's files and skips the engine checks; the hook uses it, so an unrelated engine edit (VERSION vs CHANGELOG) can't block a research run. The full check without `-Topic` is unchanged.
