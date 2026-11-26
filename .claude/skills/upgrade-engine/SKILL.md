@@ -8,10 +8,17 @@ argument-hint: <idea, or empty to pick from engine/ideas.md>
 
 One upgrade = one idea = one commit. Never mix an engine change with topic research in the same commit.
 
+**Holdout rule.** `engine/holdout.txt` names a holdout topic that tests whether a change carries over beyond
+the benchmark topic it was designed on (tuning to one test topic is reward hacking). While picking and designing
+a change (steps 1-5), never open the holdout topic's `report.md`, `sources.md` or the Notes in its `runs.md`,
+and never add ideas from them to `ideas.md`. Use only its eval score and `counts:` line, in step 7.
+
 1. **Pick the idea.** Use the argument, or show the user the list in `engine/ideas.md` plus recent
-   Notes from `topics/*/runs.md` and let them choose.
+   Notes from `topics/*/runs.md` (not the holdout topic) and let them choose.
 2. **Baseline.** Find the benchmark topic: the topic named in `engine/benchmark.txt` if it exists, otherwise
    ask the user which topic to use and write its slug to `engine/benchmark.txt`. Note its latest eval score from its `runs.md`.
+   Also note the holdout topic's latest score and `counts:` line (read only the last row's Score column and
+   the `counts:` part of its Notes).
 3. **Branch.** `git switch -c engine/<short-name>` from the current branch.
 4. **Change** only the files the idea needs: `.claude/skills/research/SKILL.md`, `.claude/agents/researcher.md`,
    `engine/evals.md`, or `scripts/` (if check.ps1 changes, add test cases to `scripts/test-check.ps1` first).
@@ -20,11 +27,17 @@ One upgrade = one idea = one commit. Never mix an engine change with topic resea
 6. **Test.**
    - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test-check.ps1` must pass.
    - Re-run the research skill on the benchmark topic as an update run.
+   - **MINOR or MAJOR bump:** then also re-run the research skill on the holdout topic as an update run. Run it
+     last, once the change is final; after seeing its result, do not tune the change (keep it or drop it).
+     PATCH bumps (wording only) skip the holdout run.
    - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\check.ps1` must print PASS.
 7. **Judge.** Compare the new eval score, the `counts:` line in runs.md Notes (read share, verify verdicts,
    merges, drops, tokens) and the report with the baseline. Show the user both scores, both counts lines and
-   2-3 concrete differences. Keep the change only if it is not worse; otherwise `git switch -` and delete the branch.
-8. **Commit** (when kept): `engine vX.Y.Z: <idea>`. Remove the idea from `ideas.md`. Tell the user how to merge the branch.
+   2-3 concrete differences. For the holdout topic compare only score and `counts:` line, not the report.
+   Keep the change only if neither topic is worse; otherwise `git switch -` and delete the branch. A benchmark
+   gain with a holdout loss is the overfitting signal: drop it, and in `ideas.md` note only "worse on holdout".
+8. **Commit** (when kept): `engine vX.Y.Z: <idea>`. Remove the idea from `ideas.md`. Commit each topic run
+   separately (`<slug>: update run with engine vX.Y.Z`). Tell the user how to merge the branch.
 
 ## Unattended mode
 
@@ -39,7 +52,8 @@ is the idea to use; if empty, you pick one.
 - **Never ask questions** (no AskUserQuestion, no "should I?"). When a step needs a decision only the user can
   make, stop: print `RESULT: blocked <reason>` as the last line and end.
 - **Preconditions** (check first, before spending tokens), else `RESULT: blocked <reason>`:
-  `git status --porcelain` is empty; `engine/benchmark.txt` exists; `gh pr list --state open --json headRefName`
+  `git status --porcelain` is empty; `engine/benchmark.txt` exists; if `engine/holdout.txt` exists, its topic
+  has a `report.md` (a baseline run); `gh pr list --state open --json headRefName`
   shows no branch starting with `engine/` (the user merges each round before the next).
 - **Step 1:** pick the idea you recommend from `engine/ideas.md` and the recent runs.md Notes: best expected
   quality gain per effort. Skip ideas that need the user's decision: a new benchmark or holdout topic, scheduling,
@@ -50,10 +64,12 @@ is the idea to use; if empty, you pick one.
   Write down why you picked it; it goes in the PR.
 - **Step 3:** `git fetch origin`, then `git switch -c engine/<short-name> origin/main` (not the current branch).
 - **Step 6:** the benchmark run follows the research skill as usual (agents get the "First Read researcher.md" preface).
+  So does the holdout run (MINOR/MAJOR bumps), after the benchmark run.
 - **Step 7:** if the change is worse: `git switch main`, `git branch -D engine/<short-name>`, push nothing,
   and end with `RESULT: dropped <one-line reason, both scores>`.
-- **Step 8** (kept): two commits, engine first (`engine vX.Y.Z: <idea>`, with `ideas.md`), then the topic run
-  (`<slug>: update run with engine vX.Y.Z`). Run `scripts/check.ps1` and `scripts/test-check.ps1` once more.
+- **Step 8** (kept): engine commit first (`engine vX.Y.Z: <idea>`, with `ideas.md`), then one commit per topic
+  run (`<slug>: update run with engine vX.Y.Z`; benchmark, then holdout if it ran). The PR body also gives the
+  holdout's two scores and counts lines (or "PATCH: holdout skipped"). Run `scripts/check.ps1` and `scripts/test-check.ps1` once more.
   **Do not push or open the PR** (headless sessions can't push; `run-upgrade.ps1` does it after you finish).
   Write the PR body to `logs/pr-body.md` (Write tool): why this idea, what changed, both eval scores, both
   counts lines, 2-3 concrete differences, the check output, and any caveat a reviewer needs. Stay on the
