@@ -58,13 +58,31 @@ Write `topics/<slug>/sources.md`, one line per source:
 
 End `sources.md` with a line: `Access: X read, Y snippet-only.`
 
-## 5. Self-check
+## 5. Verify
+An independent `verifier` subagent checks the draft against the pages it cites (it has a fresh context
+and did not do the research).
+- Pick the claims to check: every Summary bullet's claims, plus every number, date or "first/only/largest"
+  claim in Findings, plus any claim where researchers disagreed. Skip snippet-only claims (already marked
+  unverified). Aim for 8-20 claims; if more than 12, split them over 2 verifiers launched in one message.
+- Give the verifier, per claim: an id (C1...), the claim text as written in the report, the cited source
+  URL(s) and the researcher's `evidence:` quote.
+- Apply the verdicts to `report.md` (and `sources.md` if a tag changes):
+  - `supported`: keep.
+  - `partly`: rewrite the claim to match what the page says.
+  - `not-supported`: remove the claim, or replace it with what the page says if that is still relevant.
+    If it was in the Summary, rewrite the bullet.
+  - `unreachable`: keep it only if a researcher read it; otherwise mark it "(unverified)".
+- If the verifier and a researcher disagree on an important claim, WebFetch it once yourself to settle it.
+- Record the result in the run's Notes: `verified: X supported, Y partly, Z not-supported, W unreachable (of N)`
+  and what was fixed.
+
+## 6. Self-check
 - Score the report against each item in `engine/evals.md` (pass/fail each). Fix what fails, if you can.
 - Run `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\check.ps1`. It must print PASS.
 
-## 6. Log and report back
+## 7. Log and report back
 Append to `topics/<slug>/runs.md` (create with header `| Date | Engine | Type | Evals | Notes |` if missing):
-`| YYYY-MM-DD | vX.Y.Z | new/update | passed/total | one-line note incl. "X/Y sources read": what was hard, what the engine missed |`
+`| YYYY-MM-DD | vX.Y.Z | new/update | passed/total | one-line note incl. "X/Y sources read" and the verify counts: what was hard, what the engine missed |`
 
 The Notes column is the input for engine upgrades: write down honestly what went wrong.
 If you notice a reusable engine improvement, append it to `engine/ideas.md`.

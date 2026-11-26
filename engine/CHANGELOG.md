@@ -3,6 +3,13 @@
 Newest first. Every engine change bumps `VERSION` and adds an entry here.
 Versioning: MAJOR = new workflow or report format, MINOR = new step or rule, PATCH = wording fix.
 
+## v1.4.0 - 2026-11-26
+- New step 5 "Verify": an independent `verifier` subagent (new `.claude/agents/verifier.md`, fresh context) re-fetches the cited pages for the key claims (Summary, numbers/dates/superlatives, disputed claims) and returns supported / partly / not-supported / unreachable per claim. Synthesis rewrites or removes claims accordingly and logs the counts in runs.md. Self-check and Log become steps 6 and 7.
+- Researchers end each finding with `evidence: "<exact phrase under 15 words>"` from the read source, so the verifier can check it.
+- Why: ranked #1 improvement (FACT-style verification) in the improving-research-agent report; in the v1.3.0 benchmark run a researcher wrongly "corrected" a verified figure and only a direct re-fetch caught it. Self-scoring can't catch unsupported claims.
+- Evals unchanged, so scores stay comparable with v1.3.0.
+- Benchmark run: 11/11 (same as v1.3.0); 17 claims verified (12 supported, 5 partly); 5 claims corrected that the self-score had passed. Removed the verifier and "skeptic" ideas from ideas.md (covered by this step).
+
 ## v1.3.0 - 2026-11-26
 - Researchers must not cite a search engine's summary, answer box or "search synthesis" (or a search results URL) as a source: cite the underlying page or leave the claim out.
 - Synthesis replaces any such entry with the underlying page if it can be fetched, otherwise drops it and claims resting only on it, and notes it in runs.md.

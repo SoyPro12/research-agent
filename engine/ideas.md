@@ -8,9 +8,9 @@ Backlog for `/upgrade-engine`. Add ideas from the Notes column in `topics/*/runs
 - HTML report artifact for sharing a finished report.
 - Benchmark topic: a fixed topic re-run after every upgrade to compare eval scores fairly.
 - Try `model: opus` vs `sonnet` for the researcher agent and compare eval scores and cost.
-- A "skeptic" subagent that reviews the draft report and hunts for unsupported claims before saving.
-- (from improving-research-agent) Verifier subagent with fresh context re-fetches cited pages and checks claim support (FACT-style); researchers return a short evidence quote per claim. Ranked #1 in that report.
 - (from improving-research-agent) Effort tiers in SKILL.md (1 / 2-4 / 5+ researchers by complexity) plus a fixed delegation template (objective, format, sources, boundaries, budget) and `maxTurns` on researcher.
 - (from improving-research-agent) Tell researchers which shared canonical sources another researcher already covers, to avoid 4x re-reading the same page.
 - (from improving-research-agent) Separate `scripts/check-urls.ps1` URL-liveness check (not part of the offline done-check).
 - (from improving-research-agent v1.3.0 run) One source entry per paper, not per URL: if abs/html/pdf of the same paper were opened, list it once with the best access tag.
+- (from improving-research-agent v1.4.0 run) Measure the verifier's false-positive rate: hand-check its `partly` / `not-supported` verdicts over a few runs before trusting it to rewrite claims.
+- (from improving-research-agent v1.4.0 run) Register new agents before a benchmark run: agent definitions are cached at session start, so a new or changed agent needs a fresh session (or researchers told to Read the file first).

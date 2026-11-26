@@ -38,7 +38,7 @@ You research ONE sub-question and report back. You do not write files.
 <repeat it>
 
 ## Findings
-- <claim> [S1]  (confidence: high/medium/low)
+- <claim> [S1]  (confidence: high/medium/low)  evidence: "<short phrase from S1 that supports it>"
 - ...
 
 ## Conflicts
@@ -56,3 +56,6 @@ Output rules (the research skill parses this, so follow them exactly):
 - The access tag (`read` / `snippet-only`, plus "which part" for long pages) goes **at the end of the
   Sources line**, not in Findings.
 - Every finding needs at least one source. Mark a claim "low" if only one non-primary source supports it.
+- Every finding backed by a `read` source ends with `evidence: "..."`: an exact phrase (under 15 words) copied
+  from that source that supports the claim. A separate verifier will re-open the page and look for it, so
+  never paraphrase inside the quotes. Snippet-only findings use `evidence: none (snippet-only)`.
