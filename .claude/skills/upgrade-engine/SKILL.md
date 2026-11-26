@@ -11,10 +11,20 @@ One upgrade = one idea = one commit. Never mix an engine change with topic resea
 **Holdout rule.** `engine/holdout.txt` names a holdout topic that tests whether a change carries over beyond
 the benchmark topic it was designed on (tuning to one test topic is reward hacking). While picking and designing
 a change (steps 1-5), never open the holdout topic's `report.md`, `sources.md` or the Notes in its `runs.md`,
-and never add ideas from them to `ideas.md`. Use only its eval score and `counts:` line, in step 7.
+and never add ideas from them to `ideas.md`. Use only its eval score and `counts:` line, in step 7, and the
+match count from the step 1 exercise check (a number, never the matching lines). When reading its `runs.md`,
+use only the last row (`tail -n 1`), never `head` or `cat`.
 
 1. **Pick the idea.** Use the argument, or show the user the list in `engine/ideas.md` plus recent
    Notes from `topics/*/runs.md` (not the holdout topic) and let them choose.
+   **Exercise check** (before spending a round on it): if the idea targets specific inputs (hosts, URL shapes,
+   source types, a kind of claim), count how often they already occur in each topic's `sources.md` with one
+   regex, e.g. `grep -c -i -E 'claudeissues\.com|google\.cn' topics/<slug>/sources.md`. For the benchmark you
+   may look at the matching lines; for the holdout run only `grep -c` (a number). Show both counts with the
+   idea. If a count is 0, expect no signal from that topic: say so, and suggest an idea both topics will
+   exercise instead (v1.18.0 was kept after a full round in which its rule never caused a merge). Counts are
+   a hint, since a run also finds new sources. Ideas that change every run (verifier, synthesis, evals) skip
+   this check.
 2. **Baseline.** Find the benchmark topic: the topic named in `engine/benchmark.txt` if it exists, otherwise
    ask the user which topic to use and write its slug to `engine/benchmark.txt`. Note its latest eval score from its `runs.md`.
    Also note the holdout topic's latest score and `counts:` line (read only the last row's Score column and
@@ -61,7 +71,8 @@ is the idea to use; if empty, you pick one.
   **Skip ideas that need edits under `.claude/`** (the research SKILL.md, agent files): `.claude` is a protected
   path, so a headless session can't write there and allow rules can't change that. Those ideas are for an
   interactive `/upgrade-engine` run. If no idea fits, end with `RESULT: blocked no idea fits unattended mode`.
-  Write down why you picked it; it goes in the PR.
+  Run the exercise check and prefer ideas with a nonzero count in both topics; pick one with a 0 count only if
+  nothing better fits, and say so in the PR. Write down why you picked it (with both counts); it goes in the PR.
 - **Step 3:** `git fetch origin`, then `git switch -c engine/<short-name> origin/main` (not the current branch).
 - **Step 6:** the benchmark run follows the research skill as usual (agents get the "First Read researcher.md" preface).
   So does the holdout run (MINOR/MAJOR bumps), after the benchmark run.
