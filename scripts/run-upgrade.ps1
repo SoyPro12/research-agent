@@ -34,7 +34,9 @@ if ($LASTEXITCODE -ne 0) { Stop-Run 'gh is not signed in; run: gh auth login' }
 
 $prJson = gh pr list --state open --json number,headRefName
 if ($LASTEXITCODE -ne 0) { Stop-Run 'gh pr list failed.' }
-$openEngine = @($prJson | ConvertFrom-Json | Where-Object { $_.headRefName -like 'engine/*' })
+# PowerShell 5.1 passes a JSON array down the pipeline as ONE object; assign it first so it is enumerated.
+$prs = ($prJson -join "`n") | ConvertFrom-Json
+$openEngine = @($prs | Where-Object { $_.headRefName -like 'engine/*' })
 if ($openEngine.Count -gt 0) {
     $list = ($openEngine | ForEach-Object { "#$($_.number) ($($_.headRefName))" }) -join ', '
     Stop-Run "an engine PR is still open: $list. Review and merge (or close) it first."
@@ -53,6 +55,10 @@ else {
     if ($found.Count -gt 0) { $claude = $found[0].FullName }
 }
 if (-not $claude) { Stop-Run 'Claude Code CLI not found. Install it (https://code.claude.com/docs/en/setup) or open the Claude desktop app once.' }
+
+# The CLI keeps its own login (the desktop app's sign-in does not carry over). 'auth status' is free.
+$null = & $claude auth status 2>&1
+if ($LASTEXITCODE -ne 0) { Stop-Run "Claude Code CLI is not signed in. Sign in once with:`n  & `"$claude`" auth login" }
 
 # --- Tools the unattended session may use without asking. Anything else is refused in -p mode. ---
 # Deny rules for force-push, pushing main and merging live in .claude\settings.json and win over this list.
