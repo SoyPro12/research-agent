@@ -9,9 +9,15 @@
   scheme, 'www.', trailing '/' and a trailing '.md' (docs sites serve page.md = page).
   Before keying, a '#fragment' and tracking parameters (utm_*, gclid, fbclid) are dropped:
   they never name a different document. Other query parameters are kept.
+  A URL key also drops one language segment among the first two path segments (/it/post = /post,
+  /docs/en-US/costs = /docs/costs; not on github.com) and keys raw.githubusercontent.com/<o>/<r>/<ref>/<file>
+  and github.com/<o>/<r>/raw/<ref>/<file> as the blob page github.com/<o>/<r>/blob/<ref>/<file>.
 #>
 
 $SourceUrlPattern = 'https?://[^\s)>\]]+'
+# Common web language codes, optionally with a region (en, it, en-US, zh-cn, pt_BR). id/no/hi only with a
+# region, since /id/, /no/ and /hi/ are often ordinary path words.
+$LocaleSegmentPattern = '(?i)^((en|de|fr|es|it|pt|nl|ja|ko|zh|ru|pl|sv|da|fi|nb|tr|cs|uk|ar|he|vi|th)([-_][a-z]{2,4})?|(id|no|hi)[-_][a-z]{2,4})$'
 
 function Get-SourceKey([string]$url) {
     $url = $url.TrimEnd('.', ',', ';', '/', '`', '"', "'")
@@ -28,5 +34,17 @@ function Get-SourceKey([string]$url) {
     if ($arxiv.Success)  { return 'arXiv ' + $arxiv.Groups[1].Value }
     if ($doi.Success)    { return 'DOI ' + $doi.Groups[1].Value.ToLower() }
     $path = ($url -replace '(?i)^https?://(www\.)?', '').TrimEnd('/') -replace '(?i)\.md$', ''
+    # GitHub raw file = the blob page of the same file.
+    $path = $path -replace '(?i)^raw\.githubusercontent\.com/([^/]+)/([^/]+)/', 'github.com/$1/$2/blob/'
+    $path = $path -replace '(?i)^github\.com/([^/]+)/([^/]+)/raw/', 'github.com/$1/$2/blob/'
+    # Drop one language segment among the first two path segments (/it/post, /docs/en-US/costs).
+    # Not on github.com, where those segments are owner and repo.
+    if ($path -notmatch '(?i)^github\.com/') {
+        $parts = [System.Collections.ArrayList]@($path -split '/')
+        foreach ($n in 1, 2) {
+            if ($parts.Count -gt $n + 1 -and $parts[$n] -match $LocaleSegmentPattern) { $parts.RemoveAt($n); break }
+        }
+        $path = $parts -join '/'
+    }
     return 'URL ' + $path.ToLower()
 }
