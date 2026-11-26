@@ -72,5 +72,19 @@
 - [70] crates.io: Malicious crates faster_log and async_println - Rust Blog - 2025-09-24 - https://blog.rust-lang.org/2025/09/24/crates.io-malicious-crates-fasterlog-and-asyncprintln - snippet-only - Earlier crates.io malware case. Low confidence.
 - [71] 11 malicious Go packages distribute obfuscated remote payloads - Socket - 2025-08 - https://socket.dev/blog/11-malicious-go-packages-distribute-obfuscated-remote-payloads - snippet-only - Further Go typosquats. Low confidence.
 - [72] Is there risk to using binary compression - Microsoft Q&A - undated - https://learn.microsoft.com/en-us/answers/questions/5916419/is-there-risk-to-using-binary-compression - snippet-only - Packers like UPX reportedly raise flag risk; signing builds reputation. Low confidence.
+- [73] jaq README (benchmarks: jaq 3.0 vs jq 1.8.1 vs gojq) - GitHub (01mf02) - undated - https://github.com/01mf02/jaq - read - Same-tool Rust/C/Go jq-clone timings; the Rust author's own benchmark, no memory figures.
+- [74] Fastest Go vs Rust programs (Benchmarks Game) - benchmarksgame-team - undated (Go 1.23.1, Rust 1.84.1) - https://benchmarksgame-team.pages.debian.net/benchmarksgame/fastest/go-rust.html - read - Hand-tuned programs; upper bound of the gap, not CLI startup.
+- [75] Rewrite it in Go: why I left Rust behind - DEV Community (smtdfc) - undated - https://dev.to/smtdfc/rewrite-it-in-go-why-i-left-rust-behind-5aee - read - Solo Rust-to-Go move of a non-CLI AI assistant; weak evidence.
+- [76] Go solutions: CLIs - go.dev - 2019-10-04 - https://go.dev/solutions/clis - read - Go team's stated CLI strengths and examples; old, background only.
+- [77] JetBrains 2026: Python Tops JavaScript, Rust Leads Plans - TechRepublic - 2026-11-19 - https://www.techrepublic.com/article/news-jetbrains-2026-python-javascript-rust-survey/ - read - Adoption intent (Rust 10%, Go 8%); secondary report of a survey.
+- [78] clap CHANGELOG - GitHub (clap-rs) - 2026-11-24 - https://github.com/clap-rs/clap/blob/master/CHANGELOG.md - read (first 100k characters) - 4.6.x line, clap 5 behind unstable-v5.
+- [79] GoReleaser blog - GoReleaser - 2026-11-04 - https://www.goreleaser.com/blog - read - 2026 release cadence, v2.17 msix, v2.20 SSH key disclosure fix.
+- [80] dist releases - GitHub (axodotdev) - 2026-11-01 - https://github.com/axodotdev/cargo-dist/releases - read - 0.33.0 Windows signing via Artifact Signing, x86_64 only.
+- [81] Code signing certificates - DigiCert docs - undated - https://docs.digicert.com/en/certcentral/get-started/certificate-types-and-benefits-in-certcentral/specialized-certificate-types/code-signing-certificates.html - read - 459-day cap from 2026-02-24; EV reputation claim (vendor).
+- [82] SmartScreen Reputation Reset Following EV Certificate Renewal - Microsoft Q&A - undated - https://learn.microsoft.com/en-us/answers/questions/5900208/smartscreen-reputation-reset-following-ev-certific - snippet-only - User report; low confidence.
+- [83] cobra releases - GitHub (spf13) - undated - https://github.com/spf13/cobra/releases - read - v1.10.2 YAML dependency move; no year on page.
+- [84] urfave/cli releases - GitHub - undated - https://github.com/urfave/cli/releases - read - v3.14.0 latest; no year on page.
+- [85] Issue 487: Defender flags apm.exe - GitHub (microsoft/apm) - 2026-03-30 (closed) - https://github.com/microsoft/apm/issues/487 - read - PyInstaller CLI hit by Bearfoos ML detection; fix removed UPX, added metadata.
+- [86] CGO limitations - GoReleaser docs - undated - https://goreleaser.com/limitations/cgo/ - read - cgo cross-compiling does not work out of the box.
 
-Access: 61 read, 11 snippet-only.
+Access: 74 read, 12 snippet-only.
