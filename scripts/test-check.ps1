@@ -111,6 +111,20 @@ $hookCases = @(
        HookArgs = @('-CheckScript', '"C:\no\such\check.ps1"') }
 )
 
+# Cases for match-sources.ps1: maps researcher URLs / arXiv ids to existing sources.md [n] (same keys as
+# the duplicate check). Want = lines the output must contain; Expect = exit code.
+$match = Join-Path $PSScriptRoot 'match-sources.ps1'
+$matchSources = "- [1] P - https://arxiv.org/abs/2506.11763 - read`n- [2] A - https://www.a.example/page/ - read`n- [3] D - https://doi.org/10.1000/ABC.1 - read`n"
+$matchInput = "Sources:`n- P pdf - https://arxiv.org/pdf/2506.11763v2 - read`n- A - http://a.example/page - read`n- D - https://dx.doi.org/10.1000/abc.1.`n- B - https://b.example/x - read`nAlso arXiv:2506.11763 and arXiv 2601.13217.`n"
+$matchCases = @(
+    @{ Name = 'maps arXiv/URL/DOI variants to [n]'; Expect = 0; Sources = $matchSources; Input = $matchInput;
+       Want = @('[1] arXiv 2506.11763 <- https://arxiv.org/pdf/2506.11763v2', '[2] URL a.example/page <-',
+                '[3] DOI 10.1000/abc.1 <-', 'new  URL b.example/x <-', 'new  arXiv 2601.13217 <-', 'matched 3 of 5 (2 new)') },
+    @{ Name = 'no sources.md: everything new';      Expect = 0; Sources = $null; Input = $matchInput;
+       Want = @('new  arXiv 2506.11763 <-', 'matched 0 of 5 (5 new)') },
+    @{ Name = 'missing input file fails';           Expect = 1; Sources = $matchSources; Input = $null; Want = @('ERROR') }
+)
+
 $failed = 0
 $i = 0
 try {
@@ -128,6 +142,25 @@ try {
         } else {
             $failed++
             Write-Output "FAIL  $($c.Name): expected exit $($c.Expect), got $code"
+            $out | ForEach-Object { Write-Output "        $_" }
+        }
+    }
+
+    foreach ($m in $matchCases) {
+        $i++
+        $root = Join-Path $base "case$i"
+        Write-File $root 'topics\demo\brief.md' "# Brief`n"
+        if ($m.Sources) { Write-File $root 'topics\demo\sources.md' $m.Sources }
+        $inFile = Join-Path $root 'researchers.txt'
+        if ($m.Input) { Write-File $root 'researchers.txt' $m.Input }
+        $out = & powershell -NoProfile -ExecutionPolicy Bypass -File $match -Root $root -Topic demo -InputFile $inFile
+        $code = $LASTEXITCODE
+        $missing = @($m.Want | Where-Object { $w = $_; -not ($out | Where-Object { $_.StartsWith($w) }) })
+        if (($code -eq $m.Expect) -and ($missing.Count -eq 0)) {
+            Write-Output "PASS  match: $($m.Name) (exit $code)"
+        } else {
+            $failed++
+            Write-Output "FAIL  match: $($m.Name): expected exit $($m.Expect), got $code; missing: $($missing -join ' | ')"
             $out | ForEach-Object { Write-Output "        $_" }
         }
     }
@@ -169,7 +202,7 @@ try {
     Remove-Item -Recurse -Force $base -ErrorAction SilentlyContinue
 }
 
-$total = $cases.Count + $hookCases.Count
+$total = $cases.Count + $hookCases.Count + $matchCases.Count
 Write-Output ""
 Write-Output "$($total - $failed)/$total cases passed"
 if ($failed) { exit 1 } else { exit 0 }

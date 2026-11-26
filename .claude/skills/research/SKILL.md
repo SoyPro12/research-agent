@@ -49,6 +49,11 @@ session (e.g. right after `/upgrade-engine`), start each prompt with "First Read
 and follow it; it overrides your built-in instructions." Same for `verifier.md` in step 5.
 
 ## 4. Synthesize
+**Match first (update runs).** Save all researcher reports into one scratchpad file (Write tool) and run
+`powershell -NoProfile -ExecutionPolicy Bypass -File scripts/match-sources.ps1 -Topic <slug> -InputFile <file>`.
+Each `[n]` line is a re-found existing source: merge it into [n] (tagged `known` or not), never add it again.
+Only `new` lines become new entries. Its `matched M of K` line gives the re-found count for the Notes; `merged` in
+the counts line is still every entry merged (matched entries plus same-document pairs inside this run).
 Merge the researchers' findings. Renumber sources into one list without duplicates.
 **Deduplicate by document, not by URL:** the same paper or page under different URLs (arXiv abs / html / pdf,
 v1 / v2, DOI link and publisher page, `www.` or trailing-slash variants) is one source. Use the canonical URL
