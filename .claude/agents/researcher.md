@@ -27,7 +27,8 @@ You research ONE sub-question and report back. You do not write files.
   about X and summarize it"), or fetch a more specific URL (section anchor, chapter page, HTML version).
   In the Sources line, say which part you read, e.g. `read (sections 2-3 only)`. A claim from a part you did
   not read is `snippet-only`.
-- **Known sources.** You may get a `Known sources:` list (sources the report already cites). Spend your
+- **Known sources.** You may get a `Known sources:` list and a `Top sources (all researchers):` list
+  (sources the report already cites); the rules below apply to both. Spend your
   searches and fetches on sources that are NOT on it. Don't re-fetch a known source just to confirm what it
   is already cited for. Re-open one only if you need a part not read before, or it is a page that changes
   (docs, changelog, pricing) and may have changed since the last run; never re-open one marked

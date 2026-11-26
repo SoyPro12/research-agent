@@ -3,6 +3,12 @@
 Newest first. Every engine change bumps `VERSION` and adds an entry here.
 Versioning: MAJOR = new workflow or report format, MINOR = new step or rule, PATCH = wording fix.
 
+## v1.12.0 - 2026-11-26
+- Shared top list: on update runs every researcher also gets the same `Top sources (all researchers):` list of the ~15 sources the report cites most, each with its owner, on top of its per-sub-question `Known sources:` list (SKILL.md step 3). researcher.md applies the known-source rules to both lists.
+- Why: in the v1.11.0 benchmark run, 7 of the 8 untagged duplicates were existing sources left off that researcher's list because they sat between sub-questions.
+- Evals and check.ps1 unchanged.
+- Benchmark run: 11/11 (same as v1.11.0). counts: researchers 5, sources +26 (264 total), read 22/26, verify 14/4/0/0, merged 34, dropped 7, tokens ~183k (v1.11.0: +27, read 21/27, verify 11/7/0/0, merged 18, dropped 5, ~163k). Non-owner re-fetches of top-list pages fell from 2 to 0, but 9 untagged entries still re-found 8 existing sources and none of them was top-15 (5 were on another researcher's list, 3 on none). Merged is higher mainly because one researcher listed 15 known sources it did not re-read. Researcher tokens rose (~155k vs ~138k), so the top list does not save tokens. Follow-up idea in ideas.md: a script that maps researcher URLs to existing sources before synthesis.
+
 ## v1.11.0 - 2026-11-26
 - Known sources: in step 3, each researcher gets a `Known sources:` list of the existing `sources.md` entries that fit its sub-question. Shared canonical sources get one owner researcher who may re-check them (SKILL.md step 3).
 - researcher.md: spend searches and fetches on sources not on the list. Re-open a known source only for a part not read before or a page that may have changed; never re-open one owned by another researcher. List cited known sources with `known [n]` so synthesis maps them straight to source [n].

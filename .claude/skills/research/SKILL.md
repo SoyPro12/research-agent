@@ -37,6 +37,10 @@ Give each: the sub-question, the brief's scope and time window, and (for update 
   sub-question, one per line as `[n] Title - canonical URL - read/snippet-only`. Aim for at most ~30 per researcher.
 - Shared canonical sources that several sub-questions need (vendor docs, a key paper): give each one an
   **owner**, the one researcher who may re-check it. In the other researchers' lists, add `(owned by researcher X)`.
+- **Shared top list** (update runs): also give every researcher the same `Top sources (all researchers):` list
+  of the ~15 sources the report cites most (count `[n]` in `report.md`), same line format, each with its owner.
+  Per-sub-question picks miss sources that sit between sub-questions (v1.11.0 run: 7 of 8 untagged duplicates).
+  A source on both lists appears once, in the top list.
 - New topics: there is no `sources.md` yet; only assign owners for obvious shared sources (e.g. the official docs).
 - At synthesis, map entries tagged `known [n]` straight to source [n] (update its tag/date if the re-check
   changed them). They still count as merged in the counts line, so runs stay comparable.
