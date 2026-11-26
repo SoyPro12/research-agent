@@ -43,7 +43,10 @@ is the idea to use; if empty, you pick one.
   shows no branch starting with `engine/` (the user merges each round before the next).
 - **Step 1:** pick the idea you recommend from `engine/ideas.md` and the recent runs.md Notes: best expected
   quality gain per effort. Skip ideas that need the user's decision: a new benchmark or holdout topic, scheduling,
-  model or cost choices, anything outside `.claude/skills/research/`, `.claude/agents/`, `engine/` and `scripts/`.
+  model or cost choices, anything outside `engine/` and `scripts/`.
+  **Skip ideas that need edits under `.claude/`** (the research SKILL.md, agent files): `.claude` is a protected
+  path, so a headless session can't write there and allow rules can't change that. Those ideas are for an
+  interactive `/upgrade-engine` run. If no idea fits, end with `RESULT: blocked no idea fits unattended mode`.
   Write down why you picked it; it goes in the PR.
 - **Step 3:** `git fetch origin`, then `git switch -c engine/<short-name> origin/main` (not the current branch).
 - **Step 6:** the benchmark run follows the research skill as usual (agents get the "First Read researcher.md" preface).
