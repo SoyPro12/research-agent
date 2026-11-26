@@ -12,12 +12,22 @@
   A URL key also drops one language segment among the first two path segments (/it/post = /post,
   /docs/en-US/costs = /docs/costs; not on github.com) and keys raw.githubusercontent.com/<o>/<r>/<ref>/<file>
   and github.com/<o>/<r>/raw/<ref>/<file> as the blob page github.com/<o>/<r>/blob/<ref>/<file>.
+  Host aliases ($HostAliases) map another host serving the same document to one key:
+  developers.google.cn = developers.google.com, claudeissues.com/issue/<n>-... = the GitHub issue.
 #>
 
 $SourceUrlPattern = 'https?://[^\s)>\]]+'
 # Common web language codes, optionally with a region (en, it, en-US, zh-cn, pt_BR). id/no/hi only with a
 # region, since /id/, /no/ and /hi/ are often ordinary path words.
-$LocaleSegmentPattern = '(?i)^((en|de|fr|es|it|pt|nl|ja|ko|zh|ru|pl|sv|da|fi|nb|tr|cs|uk|ar|he|vi|th)([-_][a-z]{2,4})?|(id|no|hi)[-_][a-z]{2,4})$'
+# Host aliases (regex on host/path -> replacement), applied before the language step. Each pair was
+# merged by hand in a benchmark run; add a line when a run finds a new one.
+$HostAliases = [ordered]@{
+    # Country-code copy of Google's developer docs.
+    '(?i)^developers\.google\.cn/' = 'developers.google.com/'
+    # Mirror of anthropics/claude-code issues: claudeissues.com/issue/<n>-<title slug>.
+    '(?i)^claudeissues\.com/issue/(\d+)(-[^/]*)?$' = 'github.com/anthropics/claude-code/issues/$1'
+}
+$LocaleSegmentPattern ='(?i)^((en|de|fr|es|it|pt|nl|ja|ko|zh|ru|pl|sv|da|fi|nb|tr|cs|uk|ar|he|vi|th)([-_][a-z]{2,4})?|(id|no|hi)[-_][a-z]{2,4})$'
 
 function Get-SourceKey([string]$url) {
     $url = $url.TrimEnd('.', ',', ';', '/', '`', '"', "'")
@@ -37,6 +47,8 @@ function Get-SourceKey([string]$url) {
     # GitHub raw file = the blob page of the same file.
     $path = $path -replace '(?i)^raw\.githubusercontent\.com/([^/]+)/([^/]+)/', 'github.com/$1/$2/blob/'
     $path = $path -replace '(?i)^github\.com/([^/]+)/([^/]+)/raw/', 'github.com/$1/$2/blob/'
+    # Host aliases: another host serving the same document (see $HostAliases).
+    foreach ($alias in $HostAliases.GetEnumerator()) { $path = $path -replace $alias.Key, $alias.Value }
     # Drop one language segment among the first two path segments (/it/post, /docs/en-US/costs).
     # Not on github.com, where those segments are owner and repo.
     if ($path -notmatch '(?i)^github\.com/') {
