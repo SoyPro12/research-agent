@@ -74,6 +74,18 @@ $dirty = git status --porcelain
 if ($LASTEXITCODE -ne 0) { Stop-Run 'git status failed; is this a git repository?' }
 if ($dirty) { Stop-Run "the working tree has uncommitted changes; commit or stash them first:`n$($dirty -join "`n")" }
 
+# Run only from a checkout that contains the latest origin/main. Otherwise this script itself (and the
+# engine the session starts from) may be an old copy: on 2026-11-26 a stale main ran a version that
+# could not push, so a kept round ended without a PR.
+git fetch -q origin
+if ($LASTEXITCODE -ne 0) { Stop-Run 'git fetch failed; check your network and GitHub sign-in.' }
+$behind = [int](git rev-list --count HEAD..origin/main)
+if ($behind -gt 0) {
+    $here = (git branch --show-current).Trim()
+    if (-not $here) { $here = 'detached HEAD' }
+    Stop-Run "'$here' is $behind commit(s) behind origin/main, so this script may be out of date. Update first:`n  git switch main`n  git pull"
+}
+
 $null = gh auth status 2>&1
 if ($LASTEXITCODE -ne 0) { Stop-Run 'gh is not signed in; run: gh auth login' }
 
