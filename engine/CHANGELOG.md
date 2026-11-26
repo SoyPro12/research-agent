@@ -3,6 +3,14 @@
 Newest first. Every engine change bumps `VERSION` and adds an entry here.
 Versioning: MAJOR = new workflow or report format, MINOR = new step or rule, PATCH = wording fix.
 
+## v1.13.0 - 2026-11-26
+- New `scripts/match-sources.ps1 -Topic <slug> -InputFile <file>`: maps every URL and arXiv id in the researchers' output to an existing `sources.md` [n] (or `new`) and prints `matched M of K (N new)`. SKILL.md step 4 runs it first on update runs, so merges of re-found sources are mechanical and counted exactly.
+- Same-document keys (arXiv id, DOI, URL without scheme/`www.`/trailing slash) moved to `scripts/source-keys.ps1`, dot-sourced by both `check.ps1` and `match-sources.ps1`, so the merge list and the duplicate check agree. The key now also trims a trailing backtick or quote. 3 new test cases (`test-check.ps1`: 47 in total).
+- Why: in the v1.12.0 benchmark run, 9 untagged researcher entries re-found 8 existing sources, all mid-frequency sources that neither the per-researcher nor the top-15 list reached; synthesis found them by eye.
+- Evals unchanged.
+- SKILL.md step 4 ("Match first"): on update runs, save the researchers' reports to one file and run match-sources.ps1 before merging; `[n]` lines merge into [n], only `new` lines become new entries.
+- Benchmark run: 11/11 (same as v1.12.0). counts: researchers 5, sources +26 (290 total), read 24/26, verify 17/1/0/0, merged 11, dropped 8, tokens ~306k (v1.12.0: +26, read 22/26, verify 14/4/0/0, merged 34, dropped 7, ~183k). The script caught 4 of the 5 untagged re-finds (last run: 9 found by eye) and missed a docs URL ending in `.md`; follow-up idea in ideas.md. The token rise comes from long docs pages read by researchers and verifiers, not from the script.
+
 ## v1.12.0 - 2026-11-26
 - Shared top list: on update runs every researcher also gets the same `Top sources (all researchers):` list of the ~15 sources the report cites most, each with its owner, on top of its per-sub-question `Known sources:` list (SKILL.md step 3). researcher.md applies the known-source rules to both lists.
 - Why: in the v1.11.0 benchmark run, 7 of the 8 untagged duplicates were existing sources left off that researcher's list because they sat between sub-questions.

@@ -17,6 +17,9 @@ $problems = New-Object System.Collections.Generic.List[string]
 
 function Add-Problem([string]$msg) { $problems.Add($msg) }
 
+# Get-SourceKey / $SourceUrlPattern: same-document keys, shared with match-sources.ps1.
+. (Join-Path $PSScriptRoot 'source-keys.ps1')
+
 function Read-Text([string]$path) {
     # Read as UTF-8 regardless of BOM; Windows PowerShell 5.1 defaults to ANSI otherwise.
     return [System.IO.File]::ReadAllText($path, [System.Text.Encoding]::UTF8).TrimStart([char]0xFEFF)
@@ -136,14 +139,7 @@ if ((Test-Path $topicsDir) -and ($problems.Count -eq 0 -or -not $Topic)) {
             $num = [regex]::Match($line, '^\s*[-*]?\s*\[(\d+)\]')
             if (-not $num.Success) { continue }
             $keys = @()
-            foreach ($u in [regex]::Matches($line, 'https?://[^\s)>\]]+')) {
-                $url = $u.Value.TrimEnd('.', ',', ';', '/')
-                $arxiv = [regex]::Match($url, '(?i)arxiv\.org/(?:abs|html|pdf)/(\d{4}\.\d{4,5})')
-                $doi   = [regex]::Match($url, '(?i)doi\.org/(10\.\S+)')
-                if ($arxiv.Success)  { $keys += 'arXiv ' + $arxiv.Groups[1].Value }
-                elseif ($doi.Success) { $keys += 'DOI ' + $doi.Groups[1].Value.ToLower() }
-                else { $keys += 'URL ' + ($url -replace '(?i)^https?://(www\.)?', '').ToLower() }
-            }
+            foreach ($u in [regex]::Matches($line, $SourceUrlPattern)) { $keys += Get-SourceKey $u.Value }
             foreach ($k in ($keys | Sort-Object -Unique)) {
                 if ($seen.ContainsKey($k)) {
                     Add-Problem "Topic '$name': sources [$($seen[$k])] and [$($num.Groups[1].Value)] are the same document ($k); list it once"
