@@ -18,5 +18,5 @@ The "engine" is `.claude/skills/research/SKILL.md` + `.claude/agents/researcher.
 - Keep `scripts/*.ps1` pure ASCII. Windows PowerShell 5.1 reads BOM-less UTF-8 scripts as ANSI, so
   non-ASCII characters (even an invisible BOM in a regex) silently break them.
 - `topics/<slug>/` with only `brief.md` is valid (topic scoped but not run yet).
-- Don't write report text or long prose through a Git Bash heredoc: apostrophes in the text break the
-  quoting. Use the Write tool, or a script file in the scratchpad.
+- Don't write report text, long prose or scripts through a Git Bash heredoc: apostrophes break the
+  quoting and backslashes can get mangled. Write the file with the Write tool (scripts go in the scratchpad), then run it.
