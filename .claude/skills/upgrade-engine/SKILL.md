@@ -32,6 +32,10 @@ Used when the argument starts with `--unattended` (started by `scripts\run-upgra
 `claude -p` session). Nobody is watching, so the steps above change as follows. Anything after `--unattended`
 is the idea to use; if empty, you pick one.
 
+- **Running commands headless:** one command per call, no `;` or `&&` chains. Run the project's scripts with the
+  **Bash** tool, forward slashes, exactly like `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check.ps1`
+  (also `scripts/test-check.ps1`, `scripts/check.ps1 -Topic <slug>`). The PowerShell tool refuses nested
+  `powershell -File`, and backslash paths don't match the allow list.
 - **Never ask questions** (no AskUserQuestion, no "should I?"). When a step needs a decision only the user can
   make, stop: print `RESULT: blocked <reason>` as the last line and end.
 - **Preconditions** (check first, before spending tokens), else `RESULT: blocked <reason>`:
@@ -39,7 +43,10 @@ is the idea to use; if empty, you pick one.
   shows no branch starting with `engine/` (the user merges each round before the next).
 - **Step 1:** pick the idea you recommend from `engine/ideas.md` and the recent runs.md Notes: best expected
   quality gain per effort. Skip ideas that need the user's decision: a new benchmark or holdout topic, scheduling,
-  model or cost choices, anything outside `.claude/skills/research/`, `.claude/agents/`, `engine/` and `scripts/`.
+  model or cost choices, anything outside `engine/` and `scripts/`.
+  **Skip ideas that need edits under `.claude/`** (the research SKILL.md, agent files): `.claude` is a protected
+  path, so a headless session can't write there and allow rules can't change that. Those ideas are for an
+  interactive `/upgrade-engine` run. If no idea fits, end with `RESULT: blocked no idea fits unattended mode`.
   Write down why you picked it; it goes in the PR.
 - **Step 3:** `git fetch origin`, then `git switch -c engine/<short-name> origin/main` (not the current branch).
 - **Step 6:** the benchmark run follows the research skill as usual (agents get the "First Read researcher.md" preface).
