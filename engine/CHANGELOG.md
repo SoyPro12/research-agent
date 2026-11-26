@@ -3,6 +3,12 @@
 Newest first. Every engine change bumps `VERSION` and adds an entry here.
 Versioning: MAJOR = new workflow or report format, MINOR = new step or rule, PATCH = wording fix.
 
+## v1.15.0 - 2026-11-26
+- Same-document keys (`scripts/source-keys.ps1`, used by `check.ps1` and `match-sources.ps1`) now drop a `#fragment` and the tracking parameters `utm_*`, `gclid` and `fbclid` before keying; other query parameters are kept, so `?id=1` and `?id=2` stay different documents. A DOI link with a fragment now keys as the plain DOI. 5 new test cases written first and seen failing (`test-check.ps1`: 57 in total). The existing 307 sources still pass the duplicate check.
+- Why: in the v1.14.0 benchmark run a `.md#section` docs link was not keyed to its page, and the report's own sources say fragments are never canonical and tracking parameters create duplicate URLs ([298], [294]).
+- Evals, SKILL.md and agent files unchanged (unattended round: `.claude/` is not writable headless).
+- Benchmark run: 11/11 (same as v1.14.0). counts: researchers 5, sources +17 (324 total), read 15/17, verify 12/7/1/0, merged 25, dropped 7, tokens ~199k (v1.14.0: +17, read 13/17, verify 11/5/1/0, merged 26, dropped 8, ~181k). match-sources matched 24 of 46 distinct entries, including 17 untagged re-finds; a Hugging Face papers `.md` link keyed to [69], the first live hit for the v1.14.0 rule. No researcher URL carried a fragment or tracking parameter, so the v1.15.0 rule was not exercised live; the run shows neither a gain nor a regression from it.
+
 ## v1.14.0 - 2026-11-26
 - Same-document keys (`scripts/source-keys.ps1`, used by both `check.ps1` and `match-sources.ps1`): arXiv mirrors `huggingface.co/papers/<id>` and `alphaxiv.org/abs|overview/<id>` now key as `arXiv <id>`, and a URL key drops a trailing `.md` (docs sites serve `page.md` = `page`). 4 new test cases written first (`test-check.ps1`: 52 in total). The existing 290 sources still pass the duplicate check.
 - Why: in the v1.13.0 benchmark run, match-sources missed `code.claude.com/docs/en/costs.md` (= [210]) and could not key two Hugging Face / alphaxiv mirror links, so they were merged by hand.
