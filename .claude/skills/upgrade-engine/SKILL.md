@@ -32,6 +32,10 @@ Used when the argument starts with `--unattended` (started by `scripts\run-upgra
 `claude -p` session). Nobody is watching, so the steps above change as follows. Anything after `--unattended`
 is the idea to use; if empty, you pick one.
 
+- **Running commands headless:** one command per call, no `;` or `&&` chains. Run the project's scripts with the
+  **Bash** tool, forward slashes, exactly like `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check.ps1`
+  (also `scripts/test-check.ps1`, `scripts/check.ps1 -Topic <slug>`). The PowerShell tool refuses nested
+  `powershell -File`, and backslash paths don't match the allow list.
 - **Never ask questions** (no AskUserQuestion, no "should I?"). When a step needs a decision only the user can
   make, stop: print `RESULT: blocked <reason>` as the last line and end.
 - **Preconditions** (check first, before spending tokens), else `RESULT: blocked <reason>`:

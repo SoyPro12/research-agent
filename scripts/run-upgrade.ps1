@@ -69,12 +69,14 @@ $prefixes = @(
     'git status', 'git diff', 'git log', 'git show', 'git rev-parse', 'git fetch', 'git switch',
     'git branch', 'git add', 'git commit', 'git push -u origin engine/',
     'gh pr list', 'gh pr view', 'gh pr create', 'gh auth status',
-    'powershell -NoProfile -ExecutionPolicy Bypass -File scripts',
     'python', 'cat', 'grep', 'sed -n', 'head', 'tail', 'wc', 'diff', 'cp'
 )
 $allowed = @('Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill', 'Agent', 'WebSearch', 'WebFetch',
     'PowerShell(Remove-Item .research-running:*)', 'Bash(rm -f .research-running:*)')
 foreach ($p in $prefixes) { $allowed += "Bash(${p}:*)"; $allowed += "PowerShell(${p}:*)" }
+# The project's check scripts: only this form works headless (tested 2026-11-26). The PowerShell tool refuses
+# nested 'powershell -File', a backslash path never matches a rule, and a ':*' prefix stops at a word boundary.
+$allowed += 'Bash(powershell -NoProfile -ExecutionPolicy Bypass -File scripts/*)'
 
 $prompt = ('/upgrade-engine --unattended ' + $Idea).Trim()
 Write-Host "Claude Code: $claude"
