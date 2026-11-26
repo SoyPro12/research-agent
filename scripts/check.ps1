@@ -74,9 +74,31 @@ if (Test-Path $topicsDir) {
 
         $sources = Join-Path $topic.FullName 'sources.md'
         if (-not (Test-Path $sources)) { Add-Problem "Topic '$name': report.md exists but sources.md is missing"; continue }
-        $listed = [regex]::Matches((Read-Text $sources), '(?m)^\s*[-*]?\s*\[(\d+)\]') | ForEach-Object { $_.Groups[1].Value }
+        $sourcesText = Read-Text $sources
+        $listed = [regex]::Matches($sourcesText, '(?m)^\s*[-*]?\s*\[(\d+)\]') | ForEach-Object { $_.Groups[1].Value }
         foreach ($n in $cited) {
             if ($listed -notcontains $n) { Add-Problem "Topic '$name': citation [$n] is not listed in sources.md" }
+        }
+
+        # One entry per document: same arXiv paper (abs/html/pdf, any version), same DOI or same URL twice.
+        $seen = @{}
+        foreach ($line in ($sourcesText -split "\r?\n")) {
+            $num = [regex]::Match($line, '^\s*[-*]?\s*\[(\d+)\]')
+            if (-not $num.Success) { continue }
+            $keys = @()
+            foreach ($u in [regex]::Matches($line, 'https?://[^\s)>\]]+')) {
+                $url = $u.Value.TrimEnd('.', ',', ';', '/')
+                $arxiv = [regex]::Match($url, '(?i)arxiv\.org/(?:abs|html|pdf)/(\d{4}\.\d{4,5})')
+                $doi   = [regex]::Match($url, '(?i)doi\.org/(10\.\S+)')
+                if ($arxiv.Success)  { $keys += 'arXiv ' + $arxiv.Groups[1].Value }
+                elseif ($doi.Success) { $keys += 'DOI ' + $doi.Groups[1].Value.ToLower() }
+                else { $keys += 'URL ' + ($url -replace '(?i)^https?://(www\.)?', '').ToLower() }
+            }
+            foreach ($k in ($keys | Sort-Object -Unique)) {
+                if ($seen.ContainsKey($k)) {
+                    Add-Problem "Topic '$name': sources [$($seen[$k])] and [$($num.Groups[1].Value)] are the same document ($k); list it once"
+                } else { $seen[$k] = $num.Groups[1].Value }
+            }
         }
     }
 }

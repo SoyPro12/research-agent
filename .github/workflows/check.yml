@@ -1,0 +1,22 @@
+# Runs the project's done-check and its tests on every pull request and on pushes to main.
+# Uses Windows PowerShell 5.1 (shell: powershell), the same PowerShell the scripts are written for.
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test the checker (test-check.ps1)
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test-check.ps1
+
+      - name: Done-check (check.ps1)
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\check.ps1

@@ -1,0 +1,43 @@
+# Engine changelog
+
+Newest first. Every engine change bumps `VERSION` and adds an entry here.
+Versioning: MAJOR = new workflow or report format, MINOR = new step or rule, PATCH = wording fix.
+
+## v1.5.0 - 2026-11-26
+- One source entry per document, not per URL: researchers list a paper once (canonical URL, e.g. `arxiv.org/abs/<id>`, best access tag, which version was read); synthesis merges abs/html/pdf, version, DOI and `www.`/trailing-slash variants into one source and notes merges in runs.md.
+- `scripts\check.ps1` now fails when `sources.md` repeats an arXiv id, a DOI or a URL (4 new test cases in `test-check.ps1`).
+- Why: in the v1.3.0 benchmark run one researcher listed the same paper under 2-3 URLs with different tags; it was only caught by hand at synthesis.
+- Evals unchanged, so scores stay comparable with v1.4.0.
+- Benchmark run: 11/11 (same as v1.4.0); 0 per-paper duplicates from researchers (all used canonical abs URLs), 25 existing arXiv entries canonicalized, 2 cross-host/locale duplicates merged by synthesis. Removed this idea and the done "benchmark topic" idea from ideas.md.
+
+## v1.4.0 - 2026-11-26
+- New step 5 "Verify": an independent `verifier` subagent (new `.claude/agents/verifier.md`, fresh context) re-fetches the cited pages for the key claims (Summary, numbers/dates/superlatives, disputed claims) and returns supported / partly / not-supported / unreachable per claim. Synthesis rewrites or removes claims accordingly and logs the counts in runs.md. Self-check and Log become steps 6 and 7.
+- Researchers end each finding with `evidence: "<exact phrase under 15 words>"` from the read source, so the verifier can check it.
+- Why: ranked #1 improvement (FACT-style verification) in the improving-research-agent report; in the v1.3.0 benchmark run a researcher wrongly "corrected" a verified figure and only a direct re-fetch caught it. Self-scoring can't catch unsupported claims.
+- Evals unchanged, so scores stay comparable with v1.3.0.
+- Benchmark run: 11/11 (same as v1.3.0); 17 claims verified (12 supported, 5 partly); 5 claims corrected that the self-score had passed. Removed the verifier and "skeptic" ideas from ideas.md (covered by this step).
+
+## v1.3.0 - 2026-11-26
+- Researchers must not cite a search engine's summary, answer box or "search synthesis" (or a search results URL) as a source: cite the underlying page or leave the claim out.
+- Synthesis replaces any such entry with the underlying page if it can be fetched, otherwise drops it and claims resting only on it, and notes it in runs.md.
+- Why: in the v1.2.0 benchmark run one researcher bundled two "search synthesis" entries as sources.
+- Evals unchanged, so scores stay comparable with v1.2.0.
+
+## v1.2.0 - 2026-11-26
+- Researcher output rules: one source per line (never grouped), access tag at the end of the Sources line, not in Findings.
+- Researchers always run at least 3 searches of their own.
+- Long pages (>~100k chars, WebFetch truncates): use targeted prompts or more specific URLs and say which part was read (e.g. `read (sections 2-3 only)`); claims from unread parts are `snippet-only`.
+- Synthesis splits grouped sources and tags unverifiable ones `snippet-only`.
+- Why: in the v1.1.0 benchmark run one researcher grouped snippet sources into one entry with tags in the findings, one ran no searches, and long docs were silently truncated.
+- Evals unchanged, so scores stay comparable with v1.1.0.
+
+## v1.1.0 - 2026-11-26
+- Researchers tag every source `read` or `snippet-only` and retry fetching key snippet-only sources once; snippet-only-only claims are capped at low confidence.
+- Synthesis keeps the tags in `sources.md` (plus an `Access: X read, Y snippet-only.` line), marks snippet-only claims as unverified and keeps them out of the Summary.
+- New eval item 11 "Access honesty". Scores now out of 10 for new runs / 11 for update runs, so not fully comparable with v1.0.0.
+- Why: in the v1.0.0 benchmark run ~10 of 23 sources were cited from snippets despite the "open the pages" rule, and the self-score couldn't see it.
+- Added `engine/benchmark.txt` (improving-research-agent).
+
+## v1.0.0 - 2026-11-26
+- First engine: brief -> split into 3-5 sub-questions -> parallel `researcher` subagents -> cited report -> self-check against `evals.md` + `check.ps1` -> log in `runs.md`.
+- Update runs on existing topics focus on what changed since the last run.
