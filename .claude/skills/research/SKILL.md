@@ -31,6 +31,15 @@ Include at least one sub-question that looks for counter-evidence or criticism.
 ## 3. Fan out
 Launch one `researcher` subagent per sub-question, **all in one message** so they run in parallel.
 Give each: the sub-question, the brief's scope and time window, and (for update runs) the last run date.
+
+**Known sources** (avoid re-reading the same pages; the v1.10.0 run merged 17 re-found entries):
+- Update runs: give each researcher a `Known sources:` list of the existing `sources.md` entries that fit its
+  sub-question, one per line as `[n] Title - canonical URL - read/snippet-only`. Aim for at most ~30 per researcher.
+- Shared canonical sources that several sub-questions need (vendor docs, a key paper): give each one an
+  **owner**, the one researcher who may re-check it. In the other researchers' lists, add `(owned by researcher X)`.
+- New topics: there is no `sources.md` yet; only assign owners for obvious shared sources (e.g. the official docs).
+- At synthesis, map entries tagged `known [n]` straight to source [n] (update its tag/date if the re-check
+  changed them). They still count as merged in the counts line, so runs stay comparable.
 **Agent definitions are loaded once, at session start.** If `.claude/agents/researcher.md` changed in this
 session (e.g. right after `/upgrade-engine`), start each prompt with "First Read `.claude/agents/researcher.md`
 and follow it; it overrides your built-in instructions." Same for `verifier.md` in step 5.
