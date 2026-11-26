@@ -3,3 +3,4 @@ CLAUDE.local.md
 *.tmp
 .research-running
 .research-running.blocks
+logs/

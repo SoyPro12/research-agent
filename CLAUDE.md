@@ -7,6 +7,7 @@ The "engine" is `.claude/skills/research/SKILL.md` + `.claude/agents/researcher.
 - Done-check: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\check.ps1` (must print PASS)
 - Test the checker: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test-check.ps1`
 - Research: `/research <topic>` · Improve the engine: `/upgrade-engine`
+- One unattended upgrade round (fresh headless session, opens a PR): `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run-upgrade.ps1` (`-CheckOnly` to test the pre-checks). Merge its PR before the next round.
 
 # Always
 - Before saying a task is done, run the done-check (and test-check if `scripts/` changed); show command + output.
