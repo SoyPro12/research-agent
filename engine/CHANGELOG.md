@@ -3,6 +3,12 @@
 Newest first. Every engine change bumps `VERSION` and adds an entry here.
 Versioning: MAJOR = new workflow or report format, MINOR = new step or rule, PATCH = wording fix.
 
+## v1.14.0 - 2026-11-26
+- Same-document keys (`scripts/source-keys.ps1`, used by both `check.ps1` and `match-sources.ps1`): arXiv mirrors `huggingface.co/papers/<id>` and `alphaxiv.org/abs|overview/<id>` now key as `arXiv <id>`, and a URL key drops a trailing `.md` (docs sites serve `page.md` = `page`). 4 new test cases written first (`test-check.ps1`: 52 in total). The existing 290 sources still pass the duplicate check.
+- Why: in the v1.13.0 benchmark run, match-sources missed `code.claude.com/docs/en/costs.md` (= [210]) and could not key two Hugging Face / alphaxiv mirror links, so they were merged by hand.
+- Evals, SKILL.md and agent files unchanged (unattended round: `.claude/` is not writable headless).
+- Benchmark run: 11/11 (same as v1.13.0). counts: researchers 5, sources +17 (307 total), read 13/17, verify 11/5/1/0, merged 26, dropped 8, tokens ~181k (v1.13.0: +26, read 24/26, verify 17/1/0/0, merged 11, dropped 8, ~306k). match-sources matched 25 of 47 distinct entries, including 9 untagged re-finds. No researcher cited a `.md` docs URL or an arXiv mirror this run, so the new keys were not exercised live; the run neither shows a gain nor a regression from them. The only `.md` link carried a `#fragment`, which the key does not strip; follow-up idea in ideas.md.
+
 ## v1.13.0 - 2026-11-26
 - New `scripts/match-sources.ps1 -Topic <slug> -InputFile <file>`: maps every URL and arXiv id in the researchers' output to an existing `sources.md` [n] (or `new`) and prints `matched M of K (N new)`. SKILL.md step 4 runs it first on update runs, so merges of re-found sources are mechanical and counted exactly.
 - Same-document keys (arXiv id, DOI, URL without scheme/`www.`/trailing slash) moved to `scripts/source-keys.ps1`, dot-sourced by both `check.ps1` and `match-sources.ps1`, so the merge list and the duplicate check agree. The key now also trims a trailing backtick or quote. 3 new test cases (`test-check.ps1`: 47 in total).
