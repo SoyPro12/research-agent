@@ -53,6 +53,10 @@ You research ONE sub-question and report back. You do not write files.
 ```
 Output rules (the research skill parses this, so follow them exactly):
 - **One source per line, one URL per line.** Never group sources ("[S3] various blog posts", "[S4-S6] ...").
+- **One entry per document, not per URL.** If you opened several versions of the same paper or page
+  (arXiv abs / html / pdf, v1 / v2, DOI link and publisher page), list it **once**: use the canonical URL
+  (for arXiv `https://arxiv.org/abs/<id>`, no version suffix) and the best access tag across the versions,
+  and say which version you read, e.g. `read (html version, sections 3-4)`.
 - The access tag (`read` / `snippet-only`, plus "which part" for long pages) goes **at the end of the
   Sources line**, not in Findings.
 - Every finding needs at least one source. Mark a claim "low" if only one non-primary source supports it.

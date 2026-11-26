@@ -27,6 +27,10 @@ Give each: the sub-question, the brief's scope and time window, and (for update 
 
 ## 4. Synthesize
 Merge the researchers' findings. Renumber sources into one list without duplicates.
+**Deduplicate by document, not by URL:** the same paper or page under different URLs (arXiv abs / html / pdf,
+v1 / v2, DOI link and publisher page, `www.` or trailing-slash variants) is one source. Use the canonical URL
+(arXiv: `https://arxiv.org/abs/<id>`), keep the best tag and say which version was read. `check.ps1` fails on
+a repeated arXiv id, DOI or URL. Note merges in the run's Notes.
 Keep each source's access tag (`read` / `snippet-only`); if any researcher read a source, it is `read`.
 If a researcher grouped several sources in one entry or left a tag off, split them into one line each
 and tag any you can't verify as `snippet-only`. Note this in the run's Notes.

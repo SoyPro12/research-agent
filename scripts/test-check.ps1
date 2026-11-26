@@ -43,7 +43,15 @@ $cases = @(
     @{ Name = 'report without engine line';     Expect = 1; Break = { param($r) Write-File $r 'topics\demo\report.md' "# Report`nA fact [1].`n" } },
     @{ Name = 'report without citations';       Expect = 1; Break = { param($r) Write-File $r 'topics\demo\report.md' "Engine: v1.2.0`nNo cites.`n" } },
     @{ Name = 'citation missing from sources';  Expect = 1; Break = { param($r) Write-File $r 'topics\demo\report.md' "Engine: v1.2.0`nFact [1] and [3].`n" } },
-    @{ Name = 'report but no sources.md';       Expect = 1; Break = { param($r) Remove-Item (Join-Path $r 'topics\demo\sources.md') } }
+    @{ Name = 'report but no sources.md';       Expect = 1; Break = { param($r) Remove-Item (Join-Path $r 'topics\demo\sources.md') } },
+    @{ Name = 'different arXiv papers pass';    Expect = 0; Break = { param($r)
+        Write-File $r 'topics\demo\sources.md' "- [1] P - https://arxiv.org/abs/2506.11763 - read`n- [2] Q - https://arxiv.org/html/2506.11764v2 - read`n" } },
+    @{ Name = 'same arXiv paper twice';         Expect = 1; Break = { param($r)
+        Write-File $r 'topics\demo\sources.md' "- [1] P - https://arxiv.org/abs/2506.11763 - read`n- [2] P pdf - https://arxiv.org/pdf/2506.11763v2 - snippet-only`n" } },
+    @{ Name = 'same DOI twice';                 Expect = 1; Break = { param($r)
+        Write-File $r 'topics\demo\sources.md' "- [1] P - https://doi.org/10.1000/ABC.1 - read`n- [2] P - https://dx.doi.org/10.1000/abc.1 - read`n" } },
+    @{ Name = 'same URL twice';                 Expect = 1; Break = { param($r)
+        Write-File $r 'topics\demo\sources.md' "- [1] A - https://a.example/page - read`n- [2] A again - https://www.a.example/page/ - read`n" } }
 )
 
 $failed = 0
