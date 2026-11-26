@@ -52,6 +52,14 @@ $cases = @(
         Write-File $r 'topics\demo\sources.md' "- [1] P - https://doi.org/10.1000/ABC.1 - read`n- [2] P - https://dx.doi.org/10.1000/abc.1 - read`n" } },
     @{ Name = 'same URL twice';                 Expect = 1; Break = { param($r)
         Write-File $r 'topics\demo\sources.md' "- [1] A - https://a.example/page - read`n- [2] A again - https://www.a.example/page/ - read`n" } },
+    @{ Name = 'docs page with and without .md';   Expect = 1; Break = { param($r)
+        Write-File $r 'topics\demo\sources.md' "- [1] A - https://a.example/docs/en/costs - read`n- [2] A md - https://a.example/docs/en/costs.md - read`n" } },
+    @{ Name = 'Hugging Face papers mirror of arXiv'; Expect = 1; Break = { param($r)
+        Write-File $r 'topics\demo\sources.md' "- [1] P - https://arxiv.org/abs/2506.11763 - read`n- [2] P HF - https://huggingface.co/papers/2506.11763 - read`n" } },
+    @{ Name = 'alphaxiv mirror of arXiv';          Expect = 1; Break = { param($r)
+        Write-File $r 'topics\demo\sources.md' "- [1] P - https://arxiv.org/abs/2506.11763 - read`n- [2] P ax - https://www.alphaxiv.org/abs/2506.11763v3 - read`n" } },
+    @{ Name = 'different .md pages pass';          Expect = 0; Break = { param($r)
+        Write-File $r 'topics\demo\sources.md' "- [1] A - https://a.example/docs/en/costs.md - read`n- [2] B - https://a.example/docs/en/hooks.md - read`n" } },
     # "New" labels belong only in the "What changed since last run" section, so they can't pile up across runs.
     @{ Name = 'New: label in Findings fails';      Expect = 1; Break = { param($r)
         Write-File $r 'topics\demo\report.md' "Engine: v1.2.0`n`n## Findings`n- **New:** a fact [1].`n" } },
@@ -120,6 +128,10 @@ $matchCases = @(
     @{ Name = 'maps arXiv/URL/DOI variants to [n]'; Expect = 0; Sources = $matchSources; Input = $matchInput;
        Want = @('[1] arXiv 2506.11763 <- https://arxiv.org/pdf/2506.11763v2', '[2] URL a.example/page <-',
                 '[3] DOI 10.1000/abc.1 <-', 'new  URL b.example/x <-', 'new  arXiv 2601.13217 <-', 'matched 3 of 5 (2 new)') },
+    @{ Name = 'maps .md docs and arXiv mirrors to [n]'; Expect = 0; Sources = $matchSources;
+       Input = "- A md - https://a.example/page.md - read`n- P HF - https://huggingface.co/papers/2506.11763 - read`n- Q ax - https://alphaxiv.org/abs/2601.13217 - read`n";
+       Want = @('[2] URL a.example/page <- https://a.example/page.md', '[1] arXiv 2506.11763 <- https://huggingface.co/papers/2506.11763',
+                'new  arXiv 2601.13217 <- https://alphaxiv.org/abs/2601.13217', 'matched 2 of 3 (1 new)') },
     @{ Name = 'no sources.md: everything new';      Expect = 0; Sources = $null; Input = $matchInput;
        Want = @('new  arXiv 2506.11763 <-', 'matched 0 of 5 (5 new)') },
     @{ Name = 'missing input file fails';           Expect = 1; Sources = $matchSources; Input = $null; Want = @('ERROR') }
