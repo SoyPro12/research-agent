@@ -8,6 +8,7 @@ Versioning: MAJOR = new workflow or report format, MINOR = new step or rule, PAT
 - `scripts\check.ps1` now fails when `sources.md` repeats an arXiv id, a DOI or a URL (4 new test cases in `test-check.ps1`).
 - Why: in the v1.3.0 benchmark run one researcher listed the same paper under 2-3 URLs with different tags; it was only caught by hand at synthesis.
 - Evals unchanged, so scores stay comparable with v1.4.0.
+- Benchmark run: 11/11 (same as v1.4.0); 0 per-paper duplicates from researchers (all used canonical abs URLs), 25 existing arXiv entries canonicalized, 2 cross-host/locale duplicates merged by synthesis. Removed this idea and the done "benchmark topic" idea from ideas.md.
 
 ## v1.4.0 - 2026-11-26
 - New step 5 "Verify": an independent `verifier` subagent (new `.claude/agents/verifier.md`, fresh context) re-fetches the cited pages for the key claims (Summary, numbers/dates/superlatives, disputed claims) and returns supported / partly / not-supported / unreachable per claim. Synthesis rewrites or removes claims accordingly and logs the counts in runs.md. Self-check and Log become steps 6 and 7.
