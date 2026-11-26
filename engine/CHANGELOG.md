@@ -3,6 +3,13 @@
 Newest first. Every engine change bumps `VERSION` and adds an entry here.
 Versioning: MAJOR = new workflow or report format, MINOR = new step or rule, PATCH = wording fix.
 
+## v1.11.0 - 2026-11-26
+- Known sources: in step 3, each researcher gets a `Known sources:` list of the existing `sources.md` entries that fit its sub-question. Shared canonical sources get one owner researcher who may re-check them (SKILL.md step 3).
+- researcher.md: spend searches and fetches on sources not on the list. Re-open a known source only for a part not read before or a page that may have changed; never re-open one owned by another researcher. List cited known sources with `known [n]` so synthesis maps them straight to source [n].
+- Why: the v1.10.0 benchmark run merged 17 re-found entries (the same docs pages, changelog and papers fetched again), which costs tokens and synthesis time without adding facts.
+- Evals unchanged. check.ps1 unchanged; `known` re-checks still count as merged in the counts line, so runs stay comparable.
+- Benchmark run: 11/11 (same as v1.10.0). counts: researchers 5, sources +27 (238 total), read 21/27, verify 11/7/0/0, merged 18, dropped 5, tokens ~163k (v1.10.0: +23, read 16/23, verify 16/5/0/0, merged 17, dropped 4, ~194k). Of the 18 merges, 10 were tagged `known` (6 not re-read, 4 owner re-checks) and only 2 were pages re-fetched by a non-owner; 7 of the 8 untagged duplicates were sources missing from that researcher's list. Researcher tokens stayed flat (~138k vs ~137k); the lower total comes from fewer verified claims. Follow-up idea in ideas.md: a short shared list of the most-cited sources for every researcher.
+
 ## v1.10.0 - 2026-11-26
 - runs.md Notes start with a fixed judge-free counts line: `counts: researchers R, sources +N (T total), read X/N, verify S/P/N/U, merged M, dropped D, tokens ~Kk.` (SKILL.md step 7). `/upgrade-engine` step 7 compares these counts as well as the eval score.
 - `check.ps1` fails on a runs.md row from engine v1.10.0 on whose Notes don't start with `counts: ... read X/Y ... verify S/P/N/U`; older rows are not checked. 6 new test cases (`test-check.ps1`: 44 in total).
