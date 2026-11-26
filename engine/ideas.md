@@ -2,7 +2,6 @@
 
 Backlog for `/upgrade-engine`. Add ideas from the Notes column in `topics/*/runs.md`. Strike through or remove when done (and mention the version).
 
-- Stop hook: block Claude from finishing a /research run until `scripts\check.ps1` passes (enforced, not just asked).
 - Source-quality score per source (primary / reputable secondary / weak) shown in sources.md.
 - Scheduled update runs for chosen topics (`/schedule` or `/loop`).
 - HTML report artifact for sharing a finished report.

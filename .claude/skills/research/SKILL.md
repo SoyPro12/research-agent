@@ -2,6 +2,11 @@
 name: research
 description: Research a topic from the web and write a cited report into topics/<slug>/. Use when the user runs /research, asks to research or investigate a topic, or asks to update an existing topic's report.
 argument-hint: <topic or existing topic slug>
+hooks:
+  Stop:
+    - hooks:
+        - type: command
+          command: powershell -NoProfile -ExecutionPolicy Bypass -File "$CLAUDE_PROJECT_DIR/scripts/stop-hook.ps1"
 ---
 
 # Research engine
@@ -86,6 +91,8 @@ and did not do the research).
 ## 6. Self-check
 - Score the report against each item in `engine/evals.md` (pass/fail each). Fix what fails, if you can.
 - Run `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\check.ps1`. It must print PASS.
+  A Stop hook (`scripts\stop-hook.ps1`, in this skill's frontmatter) re-runs it when you try to finish and
+  blocks the stop once if it fails: fix the listed problems, don't just stop again.
 
 ## 7. Log and report back
 Append to `topics/<slug>/runs.md` (create with header `| Date | Engine | Type | Evals | Notes |` if missing):

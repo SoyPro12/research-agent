@@ -54,6 +54,17 @@ $cases = @(
         Write-File $r 'topics\demo\sources.md' "- [1] A - https://a.example/page - read`n- [2] A again - https://www.a.example/page/ - read`n" } }
 )
 
+# Cases for stop-hook.ps1: stdin JSON, expected exit code, change to a fresh good project.
+$hook = Join-Path $PSScriptRoot 'stop-hook.ps1'
+$breakVersion = { param($r) Write-File $r 'engine\VERSION' "1.3.0`n" }
+$hookCases = @(
+    @{ Name = 'good project lets Claude stop';      Expect = 0; Stdin = '{"stop_hook_active":false}'; Break = { param($r) } },
+    @{ Name = 'failing check blocks the stop';      Expect = 2; Stdin = '{"stop_hook_active":false}'; Break = $breakVersion },
+    @{ Name = 'second stop is let through (guard)'; Expect = 0; Stdin = '{"stop_hook_active":true}';  Break = $breakVersion },
+    @{ Name = 'empty stdin still runs the check';   Expect = 2; Stdin = '';                           Break = $breakVersion },
+    @{ Name = 'invalid JSON still runs the check';  Expect = 2; Stdin = 'not json';                   Break = $breakVersion }
+)
+
 $failed = 0
 $i = 0
 try {
@@ -72,10 +83,37 @@ try {
             $out | ForEach-Object { Write-Output "        $_" }
         }
     }
+
+    # stop-hook.ps1: gets the Stop hook JSON on stdin, exits 2 (block the stop) when check.ps1 fails.
+    # Start-Process with file redirects, because 2>&1 on a native command throws under 'Stop' in PS 5.1.
+    foreach ($h in $hookCases) {
+        $i++
+        $root = Join-Path $base "case$i"
+        New-GoodProject $root
+        & $h.Break $root
+        $inFile  = Join-Path $base "case$i.stdin"
+        $outFile = Join-Path $base "case$i.stdout"
+        $errFile = Join-Path $base "case$i.stderr"
+        [System.IO.File]::WriteAllText($inFile, $h.Stdin, (New-Object System.Text.UTF8Encoding($false)))
+        $p = Start-Process -FilePath 'powershell' -Wait -PassThru -NoNewWindow `
+            -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$hook`"", '-Root', "`"$root`"") `
+            -RedirectStandardInput $inFile -RedirectStandardOutput $outFile -RedirectStandardError $errFile
+        $code = $p.ExitCode
+        $err = [System.IO.File]::ReadAllText($errFile)
+        $ok = ($code -eq $h.Expect) -and (($h.Expect -ne 2) -or ($err -match 'Done-check failed'))
+        if ($ok) {
+            Write-Output "PASS  hook: $($h.Name) (exit $code)"
+        } else {
+            $failed++
+            Write-Output "FAIL  hook: $($h.Name): expected exit $($h.Expect), got $code"
+            ($err + [System.IO.File]::ReadAllText($outFile)) -split "`n" | ForEach-Object { Write-Output "        $_" }
+        }
+    }
 } finally {
     Remove-Item -Recurse -Force $base -ErrorAction SilentlyContinue
 }
 
+$total = $cases.Count + $hookCases.Count
 Write-Output ""
-Write-Output "$($cases.Count - $failed)/$($cases.Count) cases passed"
+Write-Output "$($total - $failed)/$total cases passed"
 if ($failed) { exit 1 } else { exit 0 }

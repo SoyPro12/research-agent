@@ -3,6 +3,12 @@
 Newest first. Every engine change bumps `VERSION` and adds an entry here.
 Versioning: MAJOR = new workflow or report format, MINOR = new step or rule, PATCH = wording fix.
 
+## v1.7.0 - 2026-11-26
+- New Stop hook for /research runs: the research skill's frontmatter registers `scripts\stop-hook.ps1`, which runs `check.ps1` when Claude tries to finish. If it fails, the stop is blocked (exit 2) and the problems are shown to Claude. A second stop in the same turn is let through (`stop_hook_active`) so it can't loop forever. Scoped to the skill, so normal work in the repo is never blocked.
+- SKILL.md step 6 mentions the hook. 5 new test cases for the hook in `test-check.ps1`.
+- Why: first idea in ideas.md; step 6 only asked for the done-check, now it's enforced.
+- Evals unchanged.
+
 ## v1.6.0 - 2026-11-26
 - SKILL.md step 3 (and step 5 for the verifier): if an agent definition changed in this session, start each subagent prompt with "First Read `.claude/agents/<name>.md` and follow it".
 - Why: tested whether `.claude/agents/` edits reload mid-session (as the sub-agents docs say). They don't, at least in the desktop app: a canary line added to researcher.md was missing from the next researcher's instructions, which still showed the session-start version. The v1.2.0-v1.5.0 benchmark runs used this workaround by hand; now it's written down.
