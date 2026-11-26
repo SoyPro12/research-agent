@@ -2,6 +2,11 @@
 name: research
 description: Research a topic from the web and write a cited report into topics/<slug>/. Use when the user runs /research, asks to research or investigate a topic, or asks to update an existing topic's report.
 argument-hint: <topic or existing topic slug>
+hooks:
+  Stop:
+    - hooks:
+        - type: command
+          command: powershell -NoProfile -ExecutionPolicy Bypass -File "$CLAUDE_PROJECT_DIR/scripts/stop-hook.ps1"
 ---
 
 # Research engine
@@ -10,6 +15,8 @@ Engine version: read `engine/VERSION`. Quality bar: `engine/evals.md`. Follow th
 
 ## 1. Brief
 - Turn the topic into a short kebab-case slug (e.g. `home-battery-storage`).
+- Write the run marker: `.research-running` in the project root, containing just the slug (Write tool).
+  While it exists, the Stop hook checks this topic each time you try to finish (see step 6).
 - **New topic** (no `topics/<slug>/`): ask the user 2-4 scoping questions in one AskUserQuestion call
   (goal / decision it supports, audience, time window, region, what's out of scope).
   Write `topics/<slug>/brief.md` from the answers: Question, Why, Scope, Out of scope, Audience.
@@ -24,6 +31,9 @@ Include at least one sub-question that looks for counter-evidence or criticism.
 ## 3. Fan out
 Launch one `researcher` subagent per sub-question, **all in one message** so they run in parallel.
 Give each: the sub-question, the brief's scope and time window, and (for update runs) the last run date.
+**Agent definitions are loaded once, at session start.** If `.claude/agents/researcher.md` changed in this
+session (e.g. right after `/upgrade-engine`), start each prompt with "First Read `.claude/agents/researcher.md`
+and follow it; it overrides your built-in instructions." Same for `verifier.md` in step 5.
 
 ## 4. Synthesize
 Merge the researchers' findings. Renumber sources into one list without duplicates.
@@ -83,6 +93,9 @@ and did not do the research).
 ## 6. Self-check
 - Score the report against each item in `engine/evals.md` (pass/fail each). Fix what fails, if you can.
 - Run `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\check.ps1`. It must print PASS.
+  A Stop hook (`scripts\stop-hook.ps1`, in this skill's frontmatter) runs `check.ps1 -Topic <slug>` whenever
+  you try to finish while `.research-running` exists, and blocks the stop if it fails: fix the listed
+  problems, don't just stop again.
 
 ## 7. Log and report back
 Append to `topics/<slug>/runs.md` (create with header `| Date | Engine | Type | Evals | Notes |` if missing):
@@ -90,5 +103,8 @@ Append to `topics/<slug>/runs.md` (create with header `| Date | Engine | Type | 
 
 The Notes column is the input for engine upgrades: write down honestly what went wrong.
 If you notice a reusable engine improvement, append it to `engine/ideas.md`.
+
+Last action: delete the run marker (and the hook's block counter, if any), so the Stop hook stops checking:
+`Remove-Item .research-running, .research-running.blocks -ErrorAction SilentlyContinue`
 
 Tell the user: the 3-6 summary bullets, eval score, check.ps1 result, and the report path.

@@ -3,6 +3,26 @@
 Newest first. Every engine change bumps `VERSION` and adds an entry here.
 Versioning: MAJOR = new workflow or report format, MINOR = new step or rule, PATCH = wording fix.
 
+## v1.8.0 - 2026-11-26
+- Run marker: SKILL.md step 1 writes `.research-running` (the topic slug), step 7 deletes it. The Stop hook exits 0 when no marker exists, so it no longer blocks turns outside a run (gitignored, with the hook's `.research-running.blocks` counter).
+- `check.ps1 -Topic <slug>`: checks only that topic's files and skips the engine checks; the hook uses it, so an unrelated engine edit (VERSION vs CHANGELOG) can't block a research run. The full check without `-Topic` is unchanged.
+- Hook hardening: blocks (fails closed) when the check script is missing; its own block counter lets the stop through after 3 blocks per run, as a backup for `stop_hook_active`; `check.ps1` fails when the research skill's frontmatter points at a missing `scripts\stop-hook.ps1`.
+- 11 new test cases (`test-check.ps1`: 32 in total), hook cases rewritten for the marker.
+- Why: the v1.7.0 test run showed skill hooks stay active for the whole session once `/research` has run: the hook blocked unrelated turns (even "hi") and an engine edit blocked the research run.
+- Evals unchanged.
+
+## v1.7.0 - 2026-11-26
+- New Stop hook for /research runs: the research skill's frontmatter registers `scripts\stop-hook.ps1`, which runs `check.ps1` when Claude tries to finish. If it fails, the stop is blocked (exit 2) and the problems are shown to Claude. A second stop in the same turn is let through (`stop_hook_active`) so it can't loop forever. Scoped to the skill, so normal work in the repo is never blocked.
+- SKILL.md step 6 mentions the hook. 5 new test cases for the hook in `test-check.ps1`.
+- Why: first idea in ideas.md; step 6 only asked for the done-check, now it's enforced.
+- Evals unchanged.
+- Test run (improving-research-agent update, 2026-11-26): the hook works. With `engine\VERSION` bumped to 1.7.1 and no changelog entry, it blocked stops with the mismatch and let the next stop through each time (no loop). But "scoped to the skill" is wrong: once `/research` has been invoked, the hook stays active for the rest of the session. It fired on every pause while subagents were running, and after the run had finished it still blocked unrelated turns (even a plain "hi"). Fix planned in ideas.md: only block while a run marker exists, plus a topic-only check mode.
+
+## v1.6.0 - 2026-11-26
+- SKILL.md step 3 (and step 5 for the verifier): if an agent definition changed in this session, start each subagent prompt with "First Read `.claude/agents/<name>.md` and follow it".
+- Why: tested whether `.claude/agents/` edits reload mid-session (as the sub-agents docs say). They don't, at least in the desktop app: a canary line added to researcher.md was missing from the next researcher's instructions, which still showed the session-start version. The v1.2.0-v1.5.0 benchmark runs used this workaround by hand; now it's written down.
+- Evals unchanged.
+
 ## v1.5.0 - 2026-11-26
 - One source entry per document, not per URL: researchers list a paper once (canonical URL, e.g. `arxiv.org/abs/<id>`, best access tag, which version was read); synthesis merges abs/html/pdf, version, DOI and `www.`/trailing-slash variants into one source and notes merges in runs.md.
 - `scripts\check.ps1` now fails when `sources.md` repeats an arXiv id, a DOI or a URL (4 new test cases in `test-check.ps1`).

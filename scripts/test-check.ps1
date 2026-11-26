@@ -51,7 +51,38 @@ $cases = @(
     @{ Name = 'same DOI twice';                 Expect = 1; Break = { param($r)
         Write-File $r 'topics\demo\sources.md' "- [1] P - https://doi.org/10.1000/ABC.1 - read`n- [2] P - https://dx.doi.org/10.1000/abc.1 - read`n" } },
     @{ Name = 'same URL twice';                 Expect = 1; Break = { param($r)
-        Write-File $r 'topics\demo\sources.md' "- [1] A - https://a.example/page - read`n- [2] A again - https://www.a.example/page/ - read`n" } }
+        Write-File $r 'topics\demo\sources.md' "- [1] A - https://a.example/page - read`n- [2] A again - https://www.a.example/page/ - read`n" } },
+    # -Topic <slug>: only that topic's files are checked (used by the Stop hook during a run).
+    @{ Name = '-Topic ignores engine VERSION';     Expect = 0; Args = @('-Topic', 'demo'); Break = { param($r) Write-File $r 'engine\VERSION' "1.3.0`n" } },
+    @{ Name = '-Topic ignores other topics';       Expect = 0; Args = @('-Topic', 'demo'); Break = { param($r) Remove-Item (Join-Path $r 'topics\not-run-yet\brief.md') } },
+    @{ Name = '-Topic catches its own topic';      Expect = 1; Args = @('-Topic', 'demo'); Break = { param($r) Write-File $r 'topics\demo\report.md' "Engine: v1.2.0`nFact [1] and [3].`n" } },
+    @{ Name = '-Topic unknown slug fails';         Expect = 1; Args = @('-Topic', 'nope'); Break = { param($r) } },
+    @{ Name = '-Topic path-like slug fails';       Expect = 1; Args = @('-Topic', '..\demo'); Break = { param($r) } },
+    # The Stop hook command in the research skill's frontmatter must point at a script that exists.
+    @{ Name = 'skill hook script present passes';  Expect = 0; Break = { param($r)
+        Write-File $r '.claude\skills\research\SKILL.md' "---`nname: x`ndescription: y`nhooks:`n  Stop:`n    - hooks:`n        - command: powershell -File scripts/stop-hook.ps1`n---`n"
+        Write-File $r 'scripts\stop-hook.ps1' "exit 0`n" } },
+    @{ Name = 'skill hook script missing fails';   Expect = 1; Break = { param($r)
+        Write-File $r '.claude\skills\research\SKILL.md' "---`nname: x`ndescription: y`nhooks:`n  Stop:`n    - hooks:`n        - command: powershell -File scripts/stop-hook.ps1`n---`n" } }
+)
+
+# Cases for stop-hook.ps1. Marker = slug written to .research-running (no marker = no run in progress).
+# Expect = exit code per run; several codes = the hook runs that many times on the same project.
+$hook = Join-Path $PSScriptRoot 'stop-hook.ps1'
+$breakVersion = { param($r) Write-File $r 'engine\VERSION' "1.3.0`n" }
+$breakDemo    = { param($r) Write-File $r 'topics\demo\report.md' "Engine: v1.2.0`nFact [1] and [3].`n" }
+$noStop = '{"stop_hook_active":false}'
+$hookCases = @(
+    @{ Name = 'no run in progress: never blocks';     Marker = $null;  Stdin = $noStop; Expect = @(0); Break = $breakVersion },
+    @{ Name = 'run in progress, topic ok: stops';     Marker = 'demo'; Stdin = $noStop; Expect = @(0); Break = { param($r) } },
+    @{ Name = 'run in progress, topic broken: blocks'; Marker = 'demo'; Stdin = $noStop; Expect = @(2); Break = $breakDemo },
+    @{ Name = 'engine edit does not block a run';     Marker = 'demo'; Stdin = $noStop; Expect = @(0); Break = $breakVersion },
+    @{ Name = 'stop_hook_active lets it through';     Marker = 'demo'; Stdin = '{"stop_hook_active":true}'; Expect = @(0); Break = $breakDemo },
+    @{ Name = 'empty stdin still runs the check';     Marker = 'demo'; Stdin = '';         Expect = @(2); Break = $breakDemo },
+    @{ Name = 'invalid JSON still runs the check';    Marker = 'demo'; Stdin = 'not json'; Expect = @(2); Break = $breakDemo },
+    @{ Name = 'gives up after 3 blocks per run';      Marker = 'demo'; Stdin = $noStop; Expect = @(2, 2, 2, 0); Break = $breakDemo },
+    @{ Name = 'missing check script blocks';          Marker = 'demo'; Stdin = $noStop; Expect = @(2); Break = { param($r) };
+       HookArgs = @('-CheckScript', '"C:\no\such\check.ps1"') }
 )
 
 $failed = 0
@@ -62,7 +93,9 @@ try {
         $root = Join-Path $base "case$i"
         New-GoodProject $root
         & $c.Break $root
-        $out = & powershell -NoProfile -ExecutionPolicy Bypass -File $check -Root $root
+        $extra = @()
+        if ($c.Args) { $extra = $c.Args }
+        $out = & powershell -NoProfile -ExecutionPolicy Bypass -File $check -Root $root @extra
         $code = $LASTEXITCODE
         if ($code -eq $c.Expect) {
             Write-Output "PASS  $($c.Name) (exit $code)"
@@ -72,10 +105,45 @@ try {
             $out | ForEach-Object { Write-Output "        $_" }
         }
     }
+
+    # stop-hook.ps1: gets the Stop hook JSON on stdin, exits 2 (block the stop) when check.ps1 fails.
+    # Start-Process with file redirects, because 2>&1 on a native command throws under 'Stop' in PS 5.1.
+    foreach ($h in $hookCases) {
+        $i++
+        $root = Join-Path $base "case$i"
+        New-GoodProject $root
+        & $h.Break $root
+        if ($h.Marker) { Write-File $root '.research-running' "$($h.Marker)`n" }
+        $inFile  = Join-Path $base "case$i.stdin"
+        $outFile = Join-Path $base "case$i.stdout"
+        $errFile = Join-Path $base "case$i.stderr"
+        [System.IO.File]::WriteAllText($inFile, $h.Stdin, (New-Object System.Text.UTF8Encoding($false)))
+        $argList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$hook`"", '-Root', "`"$root`"")
+        if ($h.HookArgs) { $argList += $h.HookArgs }
+        $codes = @()
+        $ok = $true
+        $err = ''
+        foreach ($want in $h.Expect) {
+            $p = Start-Process -FilePath 'powershell' -Wait -PassThru -NoNewWindow -ArgumentList $argList `
+                -RedirectStandardInput $inFile -RedirectStandardOutput $outFile -RedirectStandardError $errFile
+            $codes += $p.ExitCode
+            $err = [System.IO.File]::ReadAllText($errFile)
+            if ($p.ExitCode -ne $want) { $ok = $false }
+            if (($want -eq 2) -and ($err -notmatch 'Done-check failed')) { $ok = $false }
+        }
+        if ($ok) {
+            Write-Output "PASS  hook: $($h.Name) (exit $($codes -join ','))"
+        } else {
+            $failed++
+            Write-Output "FAIL  hook: $($h.Name): expected exit $($h.Expect -join ','), got $($codes -join ',')"
+            ($err + [System.IO.File]::ReadAllText($outFile)) -split "`n" | ForEach-Object { Write-Output "        $_" }
+        }
+    }
 } finally {
     Remove-Item -Recurse -Force $base -ErrorAction SilentlyContinue
 }
 
+$total = $cases.Count + $hookCases.Count
 Write-Output ""
-Write-Output "$($cases.Count - $failed)/$($cases.Count) cases passed"
+Write-Output "$($total - $failed)/$total cases passed"
 if ($failed) { exit 1 } else { exit 0 }
