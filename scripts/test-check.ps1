@@ -69,6 +69,17 @@ $cases = @(
         Write-File $r 'topics\demo\sources.md' "- [1] A - https://a.example/view?id=1&utm_medium=m - read`n- [2] B - https://a.example/view?id=2 - read`n" } },
     @{ Name = 'DOI with fragment';                 Expect = 1; Break = { param($r)
         Write-File $r 'topics\demo\sources.md' "- [1] P - https://doi.org/10.1000/abc.1 - read`n- [2] P sec - https://doi.org/10.1000/abc.1#sec2 - read`n" } },
+    # A language segment (/it/, /en-us/) in the first two path segments and GitHub blob vs raw links name the same document.
+    @{ Name = 'same page under two locales';       Expect = 1; Break = { param($r)
+        Write-File $r 'topics\demo\sources.md' "- [1] A - https://a.example/engineering/post - read`n- [2] A it - https://a.example/it/engineering/post - read`n" } },
+    @{ Name = 'docs page under en and en-US';      Expect = 1; Break = { param($r)
+        Write-File $r 'topics\demo\sources.md' "- [1] A - https://a.example/docs/en/costs - read`n- [2] A us - https://a.example/docs/en-US/costs - read`n" } },
+    @{ Name = 'GitHub blob and raw file';          Expect = 1; Break = { param($r)
+        Write-File $r 'topics\demo\sources.md' "- [1] F - https://github.com/o/r/blob/main/docs/CHANGELOG.md - read`n- [2] F raw - https://raw.githubusercontent.com/o/r/main/docs/CHANGELOG.md - read`n" } },
+    @{ Name = 'non-locale short segment kept';     Expect = 0; Break = { param($r)
+        Write-File $r 'topics\demo\sources.md' "- [1] A - https://a.example/go/post - read`n- [2] B - https://a.example/post - read`n" } },
+    @{ Name = 'locale deep in path kept';          Expect = 0; Break = { param($r)
+        Write-File $r 'topics\demo\sources.md' "- [1] A - https://a.example/a/b/de/post - read`n- [2] B - https://a.example/a/b/post - read`n" } },
     # "New" labels belong only in the "What changed since last run" section, so they can't pile up across runs.
     @{ Name = 'New: label in Findings fails';      Expect = 1; Break = { param($r)
         Write-File $r 'topics\demo\report.md' "Engine: v1.2.0`n`n## Findings`n- **New:** a fact [1].`n" } },
@@ -144,6 +155,11 @@ $matchCases = @(
     @{ Name = 'drops #fragment and tracking params'; Expect = 0; Sources = $matchSources;
        Input = "- A sec - https://a.example/page.md#hooks - read`n- A ad - https://a.example/page?utm_source=news&gclid=1 - read`n- B - https://b.example/x?fbclid=2 - read`n";
        Want = @('[2] URL a.example/page <- https://a.example/page.md#hooks', 'new  URL b.example/x <- https://b.example/x?fbclid=2', 'matched 1 of 2 (1 new)') },
+    @{ Name = 'maps locale and GitHub raw to [n]';  Expect = 0;
+       Sources = "- [1] A - https://a.example/docs/en/costs - read`n- [2] F - https://github.com/o/r/blob/main/CHANGELOG.md - read`n";
+       Input = "- A it - https://a.example/docs/it/costs.md - read`n- F raw - https://raw.githubusercontent.com/o/r/main/CHANGELOG.md - read`n";
+       Want = @('[1] URL a.example/docs/costs <- https://a.example/docs/it/costs.md',
+                '[2] URL github.com/o/r/blob/main/changelog <- https://raw.githubusercontent.com/o/r/main/CHANGELOG.md', 'matched 2 of 2 (0 new)') },
     @{ Name = 'no sources.md: everything new';      Expect = 0; Sources = $null; Input = $matchInput;
        Want = @('new  arXiv 2506.11763 <-', 'matched 0 of 5 (5 new)') },
     @{ Name = 'missing input file fails';           Expect = 1; Sources = $matchSources; Input = $null; Want = @('ERROR') }
