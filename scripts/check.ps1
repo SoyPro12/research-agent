@@ -87,6 +87,22 @@ if ((Test-Path $topicsDir) -and ($problems.Count -eq 0 -or -not $Topic)) {
         $name = $topicDir.Name
         if (-not (Test-Path (Join-Path $topicDir.FullName 'brief.md'))) { Add-Problem "Topic '$name' has no brief.md" }
 
+        # runs.md rows from engine v1.10.0 on start their Notes with a judge-free counts line
+        # ("counts: researchers R, sources +N (T total), read X/N, verify S/P/N/U, ..."), because the
+        # pass/fail checklist is saturated and can't show whether a change helped.
+        $runs = Join-Path $topicDir.FullName 'runs.md'
+        if (Test-Path $runs) {
+            foreach ($line in ((Read-Text $runs) -split "\r?\n")) {
+                $row = [regex]::Match($line, '^\s*\|\s*(\d{4}-\d{2}-\d{2})\s*\|\s*v?(\d+\.\d+\.\d+)\s*\|[^|]*\|[^|]*\|(.*)$')
+                if (-not $row.Success) { continue }
+                if ([version]$row.Groups[2].Value -lt [version]'1.10.0') { continue }
+                $notes = $row.Groups[3].Value.Trim()
+                if ($notes -notmatch '^counts:.*\bread \d+/\d+.*\bverify \d+/\d+/\d+/\d+') {
+                    Add-Problem "Topic '$name': runs.md row $($row.Groups[1].Value) (v$($row.Groups[2].Value)) Notes must start with 'counts: ... read X/Y ... verify S/P/N/U ...'"
+                }
+            }
+        }
+
         $report = Join-Path $topicDir.FullName 'report.md'
         if (-not (Test-Path $report)) { continue }   # brief only = topic not run yet, that's fine
         $reportText = Read-Text $report

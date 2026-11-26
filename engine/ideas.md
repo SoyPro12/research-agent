@@ -10,7 +10,6 @@ Backlog for `/upgrade-engine`. Add ideas from the Notes column in `topics/*/runs
 - (from improving-research-agent) Tell researchers which shared canonical sources another researcher already covers, to avoid 4x re-reading the same page.
 - (from improving-research-agent) Separate `scripts/check-urls.ps1` URL-liveness check (not part of the offline done-check).
 - (from improving-research-agent v1.4.0 run) Measure the verifier's false-positive rate: hand-check its `partly` / `not-supported` verdicts over a few runs before trusting it to rewrite claims.
-- (from improving-research-agent v1.5.0 run) The 11/11 checklist is saturated (5 runs in a row). Log judge-free counts per run (sources read, verifier verdicts, duplicates merged, tokens) and add harder or more benchmark topics.
 - (from improving-research-agent v1.5.0 run) check.ps1 dedup only sees same arXiv id / DOI / URL; the same document on another host or locale (docs vs raw GitHub file, /it/ vs English page) still needs synthesis. Consider stripping locale segments like `/it/` before comparing.
 - (from improving-research-agent v1.8.0 run) Stop hook: exit 0 while the hook input's `background_tasks` is non-empty, and write `${CLAUDE_SESSION_ID}` into `.research-running` so markers from another or crashed session are ignored.
 - (from improving-research-agent v1.8.0 run) Step 5: apply verifier verdicts only to the flagged sentences and diff against the pre-verify draft (revision regression 16-28% in Mr Dre, arXiv 2601.13217).

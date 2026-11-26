@@ -65,6 +65,19 @@ $cases = @(
         Write-File $r 'topics\demo\report.md' "Engine: v1.2.0`n`n## What changed since last run`n- New: x [1].`n`n## Open questions`n- **New:** y [2].`n" } },
     @{ Name = 'New York / New results not labels'; Expect = 0; Break = { param($r)
         Write-File $r 'topics\demo\report.md' "Engine: v1.2.0`n`nA fact about **New York** [1]. New results: more [2].`n" } },
+    # runs.md rows from engine v1.10.0 on start their Notes with a judge-free counts line.
+    @{ Name = 'runs row v1.10 with counts passes';  Expect = 0; Break = { param($r)
+        Write-File $r 'topics\demo\runs.md' "| Date | Engine | Type | Evals | Notes |`n|------|--------|------|-------|-------|`n| 2026-11-26 | v1.10.0 | update | 11/11 | counts: researchers 5, sources +24 (188 total), read 18/24, verify 11/7/0/0, merged 1, dropped 3, tokens ~450k. Rest of notes. |`n" } },
+    @{ Name = 'runs row v1.10 without counts fails'; Expect = 1; Break = { param($r)
+        Write-File $r 'topics\demo\runs.md' "| Date | Engine | Type | Evals | Notes |`n|------|--------|------|-------|-------|`n| 2026-11-26 | v1.10.0 | update | 11/11 | 18/24 sources read. |`n" } },
+    @{ Name = 'runs row v1.9 without counts passes'; Expect = 0; Break = { param($r)
+        Write-File $r 'topics\demo\runs.md' "| Date | Engine | Type | Evals | Notes |`n|------|--------|------|-------|-------|`n| 2026-11-26 | v1.9.0 | update | 11/11 | 18/24 sources read. |`n" } },
+    @{ Name = 'counts without verify fails';         Expect = 1; Break = { param($r)
+        Write-File $r 'topics\demo\runs.md' "| Date | Engine | Type | Evals | Notes |`n|------|--------|------|-------|-------|`n| 2026-11-26 | v1.10.0 | update | 11/11 | counts: researchers 5, sources +24 (188 total), read 18/24, merged 1. |`n" } },
+    @{ Name = 'any later row without counts fails';  Expect = 1; Break = { param($r)
+        Write-File $r 'topics\demo\runs.md' "| Date | Engine | Type | Evals | Notes |`n|------|--------|------|-------|-------|`n| 2026-11-26 | v1.10.0 | update | 11/11 | no counts here |`n| 2026-11-27 | v1.11.0 | update | 11/11 | counts: researchers 4, sources +10 (198 total), read 9/10, verify 12/2/0/0, merged 0, dropped 0, tokens n/a. |`n" } },
+    @{ Name = '-Topic checks runs.md counts';        Expect = 1; Args = @('-Topic', 'demo'); Break = { param($r)
+        Write-File $r 'topics\demo\runs.md' "| Date | Engine | Type | Evals | Notes |`n|------|--------|------|-------|-------|`n| 2026-11-26 | v2.0.0 | update | 11/11 | 18/24 sources read. |`n" } },
     # -Topic <slug>: only that topic's files are checked (used by the Stop hook during a run).
     @{ Name = '-Topic ignores engine VERSION';     Expect = 0; Args = @('-Topic', 'demo'); Break = { param($r) Write-File $r 'engine\VERSION' "1.3.0`n" } },
     @{ Name = '-Topic ignores other topics';       Expect = 0; Args = @('-Topic', 'demo'); Break = { param($r) Remove-Item (Join-Path $r 'topics\not-run-yet\brief.md') } },

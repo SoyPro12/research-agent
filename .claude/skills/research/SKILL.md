@@ -104,7 +104,16 @@ and did not do the research).
 
 ## 7. Log and report back
 Append to `topics/<slug>/runs.md` (create with header `| Date | Engine | Type | Evals | Notes |` if missing):
-`| YYYY-MM-DD | vX.Y.Z | new/update | passed/total | one-line note incl. "X/Y sources read" and the verify counts: what was hard, what the engine missed |`
+`| YYYY-MM-DD | vX.Y.Z | new/update | passed/total | counts: ... . one-line note: what was hard, what the engine missed |`
+
+**Start the Notes with this counts line** (fixed order, so runs can be compared without a judge; the
+11-item checklist alone can't show whether an engine change helped):
+`counts: researchers R, sources +N (T total), read X/N, verify S/P/N/U, merged M, dropped D, tokens ~Kk.`
+- researchers: `researcher` subagents launched. sources: new entries this run and total in `sources.md`.
+- read: new sources tagged `read` / new sources. verify: supported / partly / not-supported / unreachable.
+- merged: duplicate entries merged at synthesis. dropped: sources or claims dropped (withdrawn, search summary, unconfirmed).
+- tokens: sum of the subagents' reported token totals, or `tokens n/a` if not shown.
+`check.ps1` fails on a v1.10.0+ row whose Notes don't start with `counts: ... read X/Y ... verify S/P/N/U`.
 
 The Notes column is the input for engine upgrades: write down honestly what went wrong.
 If you notice a reusable engine improvement, append it to `engine/ideas.md`.
