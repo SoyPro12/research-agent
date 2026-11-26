@@ -3,6 +3,14 @@
 Newest first. Every engine change bumps `VERSION` and adds an entry here.
 Versioning: MAJOR = new workflow or report format, MINOR = new step or rule, PATCH = wording fix.
 
+## v1.8.0 - 2026-11-26
+- Run marker: SKILL.md step 1 writes `.research-running` (the topic slug), step 7 deletes it. The Stop hook exits 0 when no marker exists, so it no longer blocks turns outside a run (gitignored, with the hook's `.research-running.blocks` counter).
+- `check.ps1 -Topic <slug>`: checks only that topic's files and skips the engine checks; the hook uses it, so an unrelated engine edit (VERSION vs CHANGELOG) can't block a research run. The full check without `-Topic` is unchanged.
+- Hook hardening: blocks (fails closed) when the check script is missing; its own block counter lets the stop through after 3 blocks per run, as a backup for `stop_hook_active`; `check.ps1` fails when the research skill's frontmatter points at a missing `scripts\stop-hook.ps1`.
+- 11 new test cases (`test-check.ps1`: 32 in total), hook cases rewritten for the marker.
+- Why: the v1.7.0 test run showed skill hooks stay active for the whole session once `/research` has run: the hook blocked unrelated turns (even "hi") and an engine edit blocked the research run.
+- Evals unchanged.
+
 ## v1.7.0 - 2026-11-26
 - New Stop hook for /research runs: the research skill's frontmatter registers `scripts\stop-hook.ps1`, which runs `check.ps1` when Claude tries to finish. If it fails, the stop is blocked (exit 2) and the problems are shown to Claude. A second stop in the same turn is let through (`stop_hook_active`) so it can't loop forever. Scoped to the skill, so normal work in the repo is never blocked.
 - SKILL.md step 6 mentions the hook. 5 new test cases for the hook in `test-check.ps1`.

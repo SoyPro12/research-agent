@@ -4,9 +4,12 @@
 .DESCRIPTION
   Exits 0 when everything is valid, 1 when any problem is found (each problem is printed).
   -Root lets the tests point it at a fixture folder instead of the real project.
+  -Topic <slug> checks only that topic's files (skips the engine checks); the Stop hook uses it
+  during a /research run so an unrelated engine edit can't block the run.
 #>
 param(
-    [string]$Root = (Split-Path -Parent $PSScriptRoot)
+    [string]$Root = (Split-Path -Parent $PSScriptRoot),
+    [string]$Topic = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -31,10 +34,29 @@ function Test-Frontmatter([string]$path) {
     }
 }
 
+if ($Topic -and ($Topic -notmatch '^[a-z0-9][a-z0-9-]*$')) {
+    Add-Problem "-Topic '$Topic' is not a topic slug (lowercase letters, digits, dashes)"
+}
+elseif ($Topic -and -not (Test-Path (Join-Path $Root "topics\$Topic") -PathType Container)) {
+    Add-Problem "-Topic '$Topic': folder topics\$Topic does not exist"
+}
+
+if (-not $Topic) {
 # 1. Skill and agent definitions
-Test-Frontmatter (Join-Path $Root '.claude\skills\research\SKILL.md')
+$researchSkill = Join-Path $Root '.claude\skills\research\SKILL.md'
+Test-Frontmatter $researchSkill
 Test-Frontmatter (Join-Path $Root '.claude\skills\upgrade-engine\SKILL.md')
 Test-Frontmatter (Join-Path $Root '.claude\agents\researcher.md')
+
+# The Stop hook command in the research skill's frontmatter must point at a script that exists.
+if (Test-Path $researchSkill) {
+    $fm = [regex]::Match((Read-Text $researchSkill), '^---\r?\n(.*?)\r?\n---', 'Singleline')
+    if ($fm.Success -and $fm.Groups[1].Value -match 'stop-hook\.ps1') {
+        if (-not (Test-Path (Join-Path $Root 'scripts\stop-hook.ps1'))) {
+            Add-Problem "research SKILL.md hooks: point at scripts\stop-hook.ps1, which does not exist"
+        }
+    }
+}
 
 # 2. Engine version matches newest changelog entry
 $versionFile = Join-Path $Root 'engine\VERSION'
@@ -54,14 +76,18 @@ elseif ($version) {
     }
 }
 
-# 3. Topics
-$topicsDir = Join-Path $Root 'topics'
-if (Test-Path $topicsDir) {
-    foreach ($topic in Get-ChildItem $topicsDir -Directory) {
-        $name = $topic.Name
-        if (-not (Test-Path (Join-Path $topic.FullName 'brief.md'))) { Add-Problem "Topic '$name' has no brief.md" }
+}   # end of engine checks (skipped with -Topic)
 
-        $report = Join-Path $topic.FullName 'report.md'
+# 3. Topics (all of them, or only -Topic)
+$topicsDir = Join-Path $Root 'topics'
+if ((Test-Path $topicsDir) -and ($problems.Count -eq 0 -or -not $Topic)) {
+    $topicDirs = Get-ChildItem $topicsDir -Directory
+    if ($Topic) { $topicDirs = $topicDirs | Where-Object { $_.Name -eq $Topic } }
+    foreach ($topicDir in $topicDirs) {
+        $name = $topicDir.Name
+        if (-not (Test-Path (Join-Path $topicDir.FullName 'brief.md'))) { Add-Problem "Topic '$name' has no brief.md" }
+
+        $report = Join-Path $topicDir.FullName 'report.md'
         if (-not (Test-Path $report)) { continue }   # brief only = topic not run yet, that's fine
         $reportText = Read-Text $report
 
@@ -72,7 +98,7 @@ if (Test-Path $topicsDir) {
         $cited = [regex]::Matches($reportText, '\[(\d+)\]') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
         if (-not $cited) { Add-Problem "Topic '$name': report.md has no [n] citations" }
 
-        $sources = Join-Path $topic.FullName 'sources.md'
+        $sources = Join-Path $topicDir.FullName 'sources.md'
         if (-not (Test-Path $sources)) { Add-Problem "Topic '$name': report.md exists but sources.md is missing"; continue }
         $sourcesText = Read-Text $sources
         $listed = [regex]::Matches($sourcesText, '(?m)^\s*[-*]?\s*\[(\d+)\]') | ForEach-Object { $_.Groups[1].Value }
