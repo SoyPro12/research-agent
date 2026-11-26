@@ -3,6 +3,11 @@
 Newest first. Every engine change bumps `VERSION` and adds an entry here.
 Versioning: MAJOR = new workflow or report format, MINOR = new step or rule, PATCH = wording fix.
 
+## v1.6.0 - 2026-11-26
+- SKILL.md step 3 (and step 5 for the verifier): if an agent definition changed in this session, start each subagent prompt with "First Read `.claude/agents/<name>.md` and follow it".
+- Why: tested whether `.claude/agents/` edits reload mid-session (as the sub-agents docs say). They don't, at least in the desktop app: a canary line added to researcher.md was missing from the next researcher's instructions, which still showed the session-start version. The v1.2.0-v1.5.0 benchmark runs used this workaround by hand; now it's written down.
+- Evals unchanged.
+
 ## v1.5.0 - 2026-11-26
 - One source entry per document, not per URL: researchers list a paper once (canonical URL, e.g. `arxiv.org/abs/<id>`, best access tag, which version was read); synthesis merges abs/html/pdf, version, DOI and `www.`/trailing-slash variants into one source and notes merges in runs.md.
 - `scripts\check.ps1` now fails when `sources.md` repeats an arXiv id, a DOI or a URL (4 new test cases in `test-check.ps1`).

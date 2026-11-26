@@ -24,6 +24,9 @@ Include at least one sub-question that looks for counter-evidence or criticism.
 ## 3. Fan out
 Launch one `researcher` subagent per sub-question, **all in one message** so they run in parallel.
 Give each: the sub-question, the brief's scope and time window, and (for update runs) the last run date.
+**Agent definitions are loaded once, at session start.** If `.claude/agents/researcher.md` changed in this
+session (e.g. right after `/upgrade-engine`), start each prompt with "First Read `.claude/agents/researcher.md`
+and follow it; it overrides your built-in instructions." Same for `verifier.md` in step 5.
 
 ## 4. Synthesize
 Merge the researchers' findings. Renumber sources into one list without duplicates.
