@@ -62,18 +62,19 @@ if ($LASTEXITCODE -ne 0) { Stop-Run "Claude Code CLI is not signed in. Sign in o
 
 # --- Tools the unattended session may use without asking. Anything else is refused in -p mode. ---
 # Deny rules for force-push, pushing main and merging live in .claude\settings.json and win over this list.
-$allowed = @(
-    'Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill', 'Agent', 'WebSearch', 'WebFetch',
-    'Bash(git status*)', 'Bash(git diff*)', 'Bash(git log*)', 'Bash(git show*)', 'Bash(git rev-parse*)',
-    'Bash(git fetch*)', 'Bash(git switch*)', 'Bash(git branch*)', 'Bash(git add*)', 'Bash(git commit*)',
-    'Bash(git push -u origin engine/*)',
-    'Bash(gh pr list*)', 'Bash(gh pr view*)', 'Bash(gh pr create*)',
-    'Bash(python *)', 'Bash(cat *)', 'Bash(grep *)', 'Bash(sed -n *)', 'Bash(head *)', 'Bash(tail *)', 'Bash(wc *)', 'Bash(diff *)', 'Bash(cp *)',
-    'Bash(powershell -NoProfile -ExecutionPolicy Bypass -File scripts*)',
-    'PowerShell(powershell -NoProfile -ExecutionPolicy Bypass -File scripts*)',
-    'PowerShell(Remove-Item .research-running*)',
-    'PowerShell(git status*)', 'PowerShell(git diff*)', 'PowerShell(git log*)'
+# On Windows the session may run commands through either the Bash or the PowerShell tool, so every
+# command prefix is allowed for both (the first round was blocked on 'gh pr list' via PowerShell).
+# 'prefix:*' = any command that starts with that prefix.
+$prefixes = @(
+    'git status', 'git diff', 'git log', 'git show', 'git rev-parse', 'git fetch', 'git switch',
+    'git branch', 'git add', 'git commit', 'git push -u origin engine/',
+    'gh pr list', 'gh pr view', 'gh pr create', 'gh auth status',
+    'powershell -NoProfile -ExecutionPolicy Bypass -File scripts',
+    'python', 'cat', 'grep', 'sed -n', 'head', 'tail', 'wc', 'diff', 'cp'
 )
+$allowed = @('Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill', 'Agent', 'WebSearch', 'WebFetch',
+    'PowerShell(Remove-Item .research-running:*)', 'Bash(rm -f .research-running:*)')
+foreach ($p in $prefixes) { $allowed += "Bash(${p}:*)"; $allowed += "PowerShell(${p}:*)" }
 
 $prompt = ('/upgrade-engine --unattended ' + $Idea).Trim()
 Write-Host "Claude Code: $claude"
@@ -91,10 +92,11 @@ Write-Host "Log:         $log"
 Write-Host 'Running one round; this usually takes 15-30 minutes...'
 
 $claudeArgs = @('-p', $prompt, '--permission-mode', 'acceptEdits', '--max-budget-usd', "$MaxBudgetUsd", '--output-format', 'text', '--allowedTools') + $allowed
-& $claude @claudeArgs | Tee-Object -FilePath $log
+# Tee-Object in PowerShell 5.1 writes UTF-16; write the log as UTF-8 line by line instead.
+& $claude @claudeArgs | ForEach-Object { $_; Add-Content -Path $log -Value $_ -Encoding UTF8 }
 $claudeExit = $LASTEXITCODE
 
-$result = Get-Content $log | Where-Object { $_ -match '^\s*RESULT:' } | Select-Object -Last 1
+$result = Get-Content $log -Encoding UTF8 | Where-Object { $_ -match '^\s*RESULT:' } | Select-Object -Last 1
 if (-not $result) {
     Write-Host "No RESULT line (claude exit code $claudeExit). Check the log and 'git status'."
     exit 2
