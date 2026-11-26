@@ -67,6 +67,11 @@ One section per sub-question. Every factual claim ends with [n]. Say how sure yo
 ## What changed since last run   (update runs only)
 ```
 
+**No "New" labels in the body (update runs).** Write Summary and Findings as one current report, without
+"New:" / "New (vX run):" markers; remove any left over from earlier runs. List what is new or changed in
+"What changed since last run" instead (by section or bullet title, with citations), and replace that section
+completely each run. `check.ps1` fails on a "New" label outside that section.
+
 Write `topics/<slug>/sources.md`, one line per source:
 `- [n] Title - Publisher - YYYY-MM-DD (or "undated") - URL - read | snippet-only - one-line note on what it supports / how reliable`
 

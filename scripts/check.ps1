@@ -95,6 +95,14 @@ if ((Test-Path $topicsDir) -and ($problems.Count -eq 0 -or -not $Topic)) {
             Add-Problem "Topic '$name': report.md has no 'Engine: vX.Y.Z' line"
         }
 
+        # "New" labels ("**New:**", "**New (v1.8.0 run):", "- New:") only in "What changed since last run",
+        # otherwise they pile up across update runs and have to be stripped by hand.
+        $outsideChanged = [regex]::Replace($reportText, '(?ms)^##\s*What changed.*?(?=^##\s|\z)', '')
+        $newLabel = [regex]::Match($outsideChanged, '(?m)\*\*New(\s*\([^)\r\n]*\))?\s*:|^\s*[-*]\s+New(\s*\([^)\r\n]*\))?\s*:')
+        if ($newLabel.Success) {
+            Add-Problem "Topic '$name': report.md has a 'New' label ('$($newLabel.Value.Trim())') outside 'What changed since last run'; list new items there instead"
+        }
+
         $cited = [regex]::Matches($reportText, '\[(\d+)\]') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
         if (-not $cited) { Add-Problem "Topic '$name': report.md has no [n] citations" }
 
