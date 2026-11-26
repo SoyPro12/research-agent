@@ -1,3 +1,4 @@
 | Date | Engine | Type | Evals | Notes |
 |------|--------|------|-------|-------|
 | 2026-11-26 | v1.0.0 | new | 9/9 | Eval 10 n/a. Researchers cited ~10 sources from search snippets/abstracts despite "open the pages" rule; self-score can't catch that (no independent judge). Same Anthropic post fetched by all 4 researchers (overlap). Git Bash heredoc broke on report text; used Write tool. |
+| 2026-11-26 | v1.1.0 | update | 11/11 | Benchmark run for v1.1.0. 28/33 sources read (last run ~13/23). Re-reading exposed 3 unsupported claims from v1.0.0 (OpenAI system card, Evals deprecation, clarify step in wrong doc) and a wrong 39-77% range. Tag compliance uneven: one researcher grouped several snippet sources into one entry and put tags in findings, not the Sources line; one ran no searches. WebFetch truncates long docs at ~100k chars. |
