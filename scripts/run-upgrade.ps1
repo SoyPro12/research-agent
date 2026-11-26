@@ -67,7 +67,7 @@ if ($LASTEXITCODE -ne 0) { Stop-Run "Claude Code CLI is not signed in. Sign in o
 # 'prefix:*' = any command that starts with that prefix.
 $prefixes = @(
     'git status', 'git diff', 'git log', 'git show', 'git rev-parse', 'git fetch', 'git switch',
-    'git branch', 'git add', 'git commit', 'git push -u origin engine/',
+    'git branch', 'git add', 'git commit',
     'gh pr list', 'gh pr view', 'gh pr create', 'gh auth status',
     'python', 'cat', 'grep', 'sed -n', 'head', 'tail', 'wc', 'diff', 'cp'
 )
@@ -77,6 +77,9 @@ foreach ($p in $prefixes) { $allowed += "Bash(${p}:*)"; $allowed += "PowerShell(
 # The project's check scripts: only this form works headless (tested 2026-11-26). The PowerShell tool refuses
 # nested 'powershell -File', a backslash path never matches a rule, and a ':*' prefix stops at a word boundary.
 $allowed += 'Bash(powershell -NoProfile -ExecutionPolicy Bypass -File scripts/*)'
+# Same word-boundary problem for the push: 'engine/' is followed by the branch name with no space.
+$allowed += 'Bash(git push -u origin engine/*)'
+$allowed += 'PowerShell(git push -u origin engine/*)'
 
 $prompt = ('/upgrade-engine --unattended ' + $Idea).Trim()
 Write-Host "Claude Code: $claude"
