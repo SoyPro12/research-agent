@@ -8,6 +8,7 @@ Versioning: MAJOR = new workflow or report format, MINOR = new step or rule, PAT
 - SKILL.md step 6 mentions the hook. 5 new test cases for the hook in `test-check.ps1`.
 - Why: first idea in ideas.md; step 6 only asked for the done-check, now it's enforced.
 - Evals unchanged.
+- Test run (improving-research-agent update, 2026-11-26): the hook works. With `engine\VERSION` bumped to 1.7.1 and no changelog entry, it blocked stops with the mismatch and let the next stop through each time (no loop). But "scoped to the skill" is wrong: once `/research` has been invoked, the hook stays active for the rest of the session. It fired on every pause while subagents were running, and after the run had finished it still blocked unrelated turns (even a plain "hi"). Fix planned in ideas.md: only block while a run marker exists, plus a topic-only check mode.
 
 ## v1.6.0 - 2026-11-26
 - SKILL.md step 3 (and step 5 for the verifier): if an agent definition changed in this session, start each subagent prompt with "First Read `.claude/agents/<name>.md` and follow it".
