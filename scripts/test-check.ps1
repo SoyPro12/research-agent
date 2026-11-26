@@ -60,6 +60,15 @@ $cases = @(
         Write-File $r 'topics\demo\sources.md' "- [1] P - https://arxiv.org/abs/2506.11763 - read`n- [2] P ax - https://www.alphaxiv.org/abs/2506.11763v3 - read`n" } },
     @{ Name = 'different .md pages pass';          Expect = 0; Break = { param($r)
         Write-File $r 'topics\demo\sources.md' "- [1] A - https://a.example/docs/en/costs.md - read`n- [2] B - https://a.example/docs/en/hooks.md - read`n" } },
+    # A #fragment and tracking parameters (utm_*, gclid, fbclid) never make a different document.
+    @{ Name = 'page and page.md#section';          Expect = 1; Break = { param($r)
+        Write-File $r 'topics\demo\sources.md' "- [1] A - https://a.example/docs/en/costs - read`n- [2] A sec - https://a.example/docs/en/costs.md#limits - read`n" } },
+    @{ Name = 'page with tracking parameters';     Expect = 1; Break = { param($r)
+        Write-File $r 'topics\demo\sources.md' "- [1] A - https://a.example/post?id=7 - read`n- [2] A ad - https://a.example/post/?utm_source=x&id=7&gclid=abc&fbclid=z#top - read`n" } },
+    @{ Name = 'different query values pass';       Expect = 0; Break = { param($r)
+        Write-File $r 'topics\demo\sources.md' "- [1] A - https://a.example/view?id=1&utm_medium=m - read`n- [2] B - https://a.example/view?id=2 - read`n" } },
+    @{ Name = 'DOI with fragment';                 Expect = 1; Break = { param($r)
+        Write-File $r 'topics\demo\sources.md' "- [1] P - https://doi.org/10.1000/abc.1 - read`n- [2] P sec - https://doi.org/10.1000/abc.1#sec2 - read`n" } },
     # "New" labels belong only in the "What changed since last run" section, so they can't pile up across runs.
     @{ Name = 'New: label in Findings fails';      Expect = 1; Break = { param($r)
         Write-File $r 'topics\demo\report.md' "Engine: v1.2.0`n`n## Findings`n- **New:** a fact [1].`n" } },
@@ -132,6 +141,9 @@ $matchCases = @(
        Input = "- A md - https://a.example/page.md - read`n- P HF - https://huggingface.co/papers/2506.11763 - read`n- Q ax - https://alphaxiv.org/abs/2601.13217 - read`n";
        Want = @('[2] URL a.example/page <- https://a.example/page.md', '[1] arXiv 2506.11763 <- https://huggingface.co/papers/2506.11763',
                 'new  arXiv 2601.13217 <- https://alphaxiv.org/abs/2601.13217', 'matched 2 of 3 (1 new)') },
+    @{ Name = 'drops #fragment and tracking params'; Expect = 0; Sources = $matchSources;
+       Input = "- A sec - https://a.example/page.md#hooks - read`n- A ad - https://a.example/page?utm_source=news&gclid=1 - read`n- B - https://b.example/x?fbclid=2 - read`n";
+       Want = @('[2] URL a.example/page <- https://a.example/page.md#hooks', 'new  URL b.example/x <- https://b.example/x?fbclid=2', 'matched 1 of 2 (1 new)') },
     @{ Name = 'no sources.md: everything new';      Expect = 0; Sources = $null; Input = $matchInput;
        Want = @('new  arXiv 2506.11763 <-', 'matched 0 of 5 (5 new)') },
     @{ Name = 'missing input file fails';           Expect = 1; Sources = $matchSources; Input = $null; Want = @('ERROR') }
