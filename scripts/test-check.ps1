@@ -80,6 +80,13 @@ $cases = @(
         Write-File $r 'topics\demo\sources.md' "- [1] A - https://a.example/go/post - read`n- [2] B - https://a.example/post - read`n" } },
     @{ Name = 'locale deep in path kept';          Expect = 0; Break = { param($r)
         Write-File $r 'topics\demo\sources.md' "- [1] A - https://a.example/a/b/de/post - read`n- [2] B - https://a.example/a/b/post - read`n" } },
+    # Host aliases: a country-code copy of a site and a mirror of GitHub issues name the same document.
+    @{ Name = 'google.cn copy of a docs page';     Expect = 1; Break = { param($r)
+        Write-File $r 'topics\demo\sources.md' "- [1] G - https://developers.google.com/search/docs/canon - read`n- [2] G cn - https://developers.google.cn/search/docs/canon - read`n" } },
+    @{ Name = 'issue mirror and GitHub issue';     Expect = 1; Break = { param($r)
+        Write-File $r 'topics\demo\sources.md' "- [1] I - https://github.com/anthropics/claude-code/issues/67730 - read`n- [2] I m - https://claudeissues.com/issue/67730-subagents-return-results - read`n" } },
+    @{ Name = 'mirror of another issue passes';    Expect = 0; Break = { param($r)
+        Write-File $r 'topics\demo\sources.md' "- [1] I - https://github.com/anthropics/claude-code/issues/67730 - read`n- [2] J m - https://claudeissues.com/issue/6773-other-bug - read`n" } },
     # "New" labels belong only in the "What changed since last run" section, so they can't pile up across runs.
     @{ Name = 'New: label in Findings fails';      Expect = 1; Break = { param($r)
         Write-File $r 'topics\demo\report.md' "Engine: v1.2.0`n`n## Findings`n- **New:** a fact [1].`n" } },
@@ -160,6 +167,11 @@ $matchCases = @(
        Input = "- A it - https://a.example/docs/it/costs.md - read`n- F raw - https://raw.githubusercontent.com/o/r/main/CHANGELOG.md - read`n";
        Want = @('[1] URL a.example/docs/costs <- https://a.example/docs/it/costs.md',
                 '[2] URL github.com/o/r/blob/main/changelog <- https://raw.githubusercontent.com/o/r/main/CHANGELOG.md', 'matched 2 of 2 (0 new)') },
+    @{ Name = 'maps host aliases to [n]';           Expect = 0;
+       Sources = "- [1] G - https://developers.google.com/search/docs/canon - read`n- [2] I - https://github.com/anthropics/claude-code/issues/67730 - read`n";
+       Input = "- G cn - https://developers.google.cn/search/docs/canon - read`n- I m - https://claudeissues.com/issue/67730-subagents-return-results - read`n";
+       Want = @('[1] URL developers.google.com/search/docs/canon <- https://developers.google.cn/search/docs/canon',
+                '[2] URL github.com/anthropics/claude-code/issues/67730 <- https://claudeissues.com/issue/67730-subagents-return-results', 'matched 2 of 2 (0 new)') },
     @{ Name = 'no sources.md: everything new';      Expect = 0; Sources = $null; Input = $matchInput;
        Want = @('new  arXiv 2506.11763 <-', 'matched 0 of 5 (5 new)') },
     @{ Name = 'missing input file fails';           Expect = 1; Sources = $matchSources; Input = $null; Want = @('ERROR') }
