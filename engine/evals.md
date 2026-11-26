@@ -14,3 +14,5 @@ When you add or change an item, bump the engine MINOR version (scores across ver
 8. **Honest gaps.** "Open questions" lists what could not be confirmed.
 9. **Readable.** Summary is 3-6 bullets; a reader gets the answer in under a minute.
 10. **Update runs only:** "What changed since last run" is present and specific.
+11. **Access honesty.** Every source in `sources.md` is tagged `read` or `snippet-only`, with an `Access:` count line;
+    no Summary bullet rests only on snippet-only sources; snippet-only claims in Findings are marked as unverified.

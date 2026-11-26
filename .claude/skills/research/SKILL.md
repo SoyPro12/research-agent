@@ -27,6 +27,10 @@ Give each: the sub-question, the brief's scope and time window, and (for update 
 
 ## 4. Synthesize
 Merge the researchers' findings. Renumber sources into one list without duplicates.
+Keep each source's access tag (`read` / `snippet-only`); if any researcher read a source, it is `read`.
+- A claim backed only by `snippet-only` sources is low confidence: say so in the text
+  (e.g. "(unverified: snippet only)") and keep it out of the Summary unless you fetch and confirm it yourself.
+- For important snippet-only sources, try one WebFetch yourself; if it works, upgrade the tag to `read`.
 
 Write `topics/<slug>/report.md`:
 ```
@@ -45,7 +49,9 @@ One section per sub-question. Every factual claim ends with [n]. Say how sure yo
 ```
 
 Write `topics/<slug>/sources.md`, one line per source:
-`- [n] Title - Publisher - YYYY-MM-DD (or "undated") - URL - one-line note on what it supports / how reliable`
+`- [n] Title - Publisher - YYYY-MM-DD (or "undated") - URL - read | snippet-only - one-line note on what it supports / how reliable`
+
+End `sources.md` with a line: `Access: X read, Y snippet-only.`
 
 ## 5. Self-check
 - Score the report against each item in `engine/evals.md` (pass/fail each). Fix what fails, if you can.
@@ -53,7 +59,7 @@ Write `topics/<slug>/sources.md`, one line per source:
 
 ## 6. Log and report back
 Append to `topics/<slug>/runs.md` (create with header `| Date | Engine | Type | Evals | Notes |` if missing):
-`| YYYY-MM-DD | vX.Y.Z | new/update | passed/total | one-line note: what was hard, what the engine missed |`
+`| YYYY-MM-DD | vX.Y.Z | new/update | passed/total | one-line note incl. "X/Y sources read": what was hard, what the engine missed |`
 
 The Notes column is the input for engine upgrades: write down honestly what went wrong.
 If you notice a reusable engine improvement, append it to `engine/ideas.md`.

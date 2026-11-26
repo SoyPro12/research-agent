@@ -9,8 +9,8 @@ Backlog for `/upgrade-engine`. Add ideas from the Notes column in `topics/*/runs
 - Benchmark topic: a fixed topic re-run after every upgrade to compare eval scores fairly.
 - Try `model: opus` vs `sonnet` for the researcher agent and compare eval scores and cost.
 - A "skeptic" subagent that reviews the draft report and hunts for unsupported claims before saving.
-- (from improving-research-agent, 2026-11-26) Researchers must tag each source "read" vs "snippet-only"; synthesis treats snippet-only as low confidence. Seen: ~10 of 23 sources were snippet-only.
 - (from improving-research-agent) Verifier subagent with fresh context re-fetches cited pages and checks claim support (FACT-style); researchers return a short evidence quote per claim. Ranked #1 in that report.
 - (from improving-research-agent) Effort tiers in SKILL.md (1 / 2-4 / 5+ researchers by complexity) plus a fixed delegation template (objective, format, sources, boundaries, budget) and `maxTurns` on researcher.
 - (from improving-research-agent) Tell researchers which shared canonical sources another researcher already covers, to avoid 4x re-reading the same page.
 - (from improving-research-agent) Separate `scripts/check-urls.ps1` URL-liveness check (not part of the offline done-check).
+- (from improving-research-agent v1.1.0 run) Researcher output format: one source per line, never grouped; tag in the Sources line. For long pages (>100k chars) use WebFetch offset / targeted prompts and report which part was read.

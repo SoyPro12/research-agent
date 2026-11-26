@@ -3,6 +3,13 @@
 Newest first. Every engine change bumps `VERSION` and adds an entry here.
 Versioning: MAJOR = new workflow or report format, MINOR = new step or rule, PATCH = wording fix.
 
+## v1.1.0 - 2026-11-26
+- Researchers tag every source `read` or `snippet-only` and retry fetching key snippet-only sources once; snippet-only-only claims are capped at low confidence.
+- Synthesis keeps the tags in `sources.md` (plus an `Access: X read, Y snippet-only.` line), marks snippet-only claims as unverified and keeps them out of the Summary.
+- New eval item 11 "Access honesty". Scores now out of 10 for new runs / 11 for update runs, so not fully comparable with v1.0.0.
+- Why: in the v1.0.0 benchmark run ~10 of 23 sources were cited from snippets despite the "open the pages" rule, and the self-score couldn't see it.
+- Added `engine/benchmark.txt` (improving-research-agent).
+
 ## v1.0.0 - 2026-11-26
 - First engine: brief -> split into 3-5 sub-questions -> parallel `researcher` subagents -> cited report -> self-check against `evals.md` + `check.ps1` -> log in `runs.md`.
 - Update runs on existing topics focus on what changed since the last run.
