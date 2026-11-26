@@ -1,0 +1,55 @@
+# Sources
+
+- [1] Rewriting the Appwrite CLI in Go - Appwrite - 2026-08-11 - https://appwrite.io/blog/post/rewriting-the-appwrite-cli-in-go - read - Primary (vendor write-up); TypeScript to Go, Rust considered and rejected; hyperfine startup and peak-memory figures (vendor's own); Rust binary size is the author's estimate, not a measured build.
+- [2] Anders Hejlsberg on the TypeScript port to Go - Microsoft Command Line - 2025-03 - https://commandline.microsoft.com/?p=368 - read - Primary (interview); why Rust was tried and found infeasible (cyclic data structures).
+- [3] Why Go? (typescript-go discussion 411) - Microsoft / GitHub - 2025-03 - https://github.com/microsoft/typescript-go/discussions/411 - read - Primary; maintainers' reasons: structural similarity for a port, GC acceptable for batch compiles. Read via fetch summary, no verbatim quote captured.
+- [4] A 10x Faster TypeScript - Microsoft DevBlogs - 2025-03-11 - https://devblogs.microsoft.com/typescript/typescript-native-port/ - read - Primary; ~10x faster builds (VS Code 77.8 s to 7.5 s), vendor's own figures; does not explain the language choice.
+- [5] uv with Charlie Marsh (Rust in Production podcast) - Corrode / letscast - undated - https://letscast.fm/sites/rust-in-production-82281512/episode/uv-with-charlie-marsh - read - Primary (interview); Rust tooling, performance, many build variants. Read via fetch summary, no verbatim quote.
+- [6] OpenAI Codex CLI rewritten in Rust - InfoQ - 2025-06-04 - https://www.infoq.com/news/2025/06/codex-cli-rust-native-rewrite - read - Secondary report of OpenAI's stated reasons (zero-dependency install, sandboxing, no GC).
+- [7] Rewriting the CLI in Rust: Was It Worth It? - Railway - 2023-03-10 - https://blog.railway.com/p/rust-cli-rewrite - read - Primary (vendor); Go to Rust for type safety; release pipeline pain; older than the time window.
+- [8] Turborepo migration from Go to Rust - Vercel - 2023 - https://vercel.com/blog/turborepo-migration-go-rust - read - Primary; correctness and explicit platform-specific code, CGO friction; older than the time window.
+- [9] How Turborepo is porting from Go to Rust - Vercel - 2023-07-21 - https://vercel.com/blog/how-turborepo-is-porting-from-go-to-rust - read - Primary; incremental port, slower early velocity.
+- [10] Rewriting Bun in Rust - Bun - 2026-07-08 - https://bun.com/blog/bun-in-rust - read - Primary; Zig to Rust for memory safety (not a Go comparison). Read as the .md version.
+- [11] Results from the 2025 Go Developer Survey - Go Blog - 2026-01-21 - https://go.dev/blog/survey2025 - read - Primary; CLIs and API services are the top uses; 5,379 respondents.
+- [12] 2025 State of Rust Survey Results - Rust Blog - 2026-03-02 - https://blog.rust-lang.org/2026/03/02/2025-State-Of-Rust-Survey-results - read - Primary; 7,156 responses, complexity worry; domain chart only in a PDF that was not read.
+- [13] 2024 State of Rust Survey Results - Rust Blog - 2025-02-13 - https://blog.rust-lang.org/2025/02/13/2024-State-Of-Rust-Survey-results/ - read - Primary; usage shares, no CLI figure.
+- [14] Stack Overflow Developer Survey 2025: Technology - Stack Overflow - 2025 - https://survey.stackoverflow.co/2025/technology/ - snippet-only - Rust most admired (72%); admiration, not CLI share.
+- [15] startup-time benchmarks - bdrung (GitHub) - 2018-02-10 - https://github.com/bdrung/startup-time - read - Secondary benchmark repo with documented method (1000 runs); old toolchains, stable fact only.
+- [16] How to Profile and Reduce Go Binary Size - OneUptime - 2026-01-07 - https://oneuptime.com/blog/post/2026-01-07-go-reduce-binary-size/view - snippet-only - Go hello-world size default vs -s -w.
+- [17] Shrink your Go binaries with this one weird trick - Filippo Valsorda - 2016-04-17 - https://words.filippo.io/shrink-your-go-binaries-with-this-one-weird-trick/ - read - Primary (author's measurements); -s -w and UPX trade-off; old Go version.
+- [18] min-sized-rust - johnthagen (GitHub) - undated - https://github.com/johnthagen/min-sized-rust - read - Community guide; size knobs, no per-step sizes for stable flags.
+- [19] ripgrep is faster than {grep, ag, git grep, ucg, pt, sift} - Andrew Gallant - 2016-09-23 - https://burntsushi.net/ripgrep/ - read - Primary but by ripgrep's author; 2016 Go versions; first ~100k of 121k characters read.
+- [20] fd README (benchmarks) - sharkdp (GitHub) - undated - https://github.com/sharkdp/fd - read - Primary; fd vs GNU find, not vs Go.
+- [21] A new experimental Go API for JSON - Go Blog - 2025 - https://go.dev/blog/jsonv2-exp - read - Primary; encoding/json/v2 Unmarshal up to 10x faster than v1; no cross-language data.
+- [22] A Guide to the Go Garbage Collector - go.dev - undated - https://go.dev/doc/gc-guide - read - Primary; 4 MiB minimum heap target, GOGC/GOMEMLIMIT advice.
+- [23] The Green Tea Garbage Collector - Go Blog - 2025 - https://go.dev/blog/greenteagc - read - Primary; 10-40% lower GC CPU cost in Go's benchmarks.
+- [24] Profile-guided optimization - go.dev - undated - https://go.dev/doc/pgo - read - Primary; 2-14% gains as of Go 1.22.
+- [25] Installing Go from source (GOOS/GOARCH) - go.dev - undated - https://go.dev/doc/install/source - read - Primary; supported targets, "always cross-compiling".
+- [26] cmd/cgo - Go project (pkg.go.dev) - undated - https://pkg.go.dev/cmd/cgo - read - Primary; cgo disabled by default when cross-compiling.
+- [27] Go 1.25 Release Notes - go.dev - 2025-08 - https://go.dev/doc/go1.25 - read - Primary; macOS 12+ required, windows/arm (32-bit) removed in 1.26.
+- [28] Platform Support - The rustc book - undated (nightly) - https://doc.rust-lang.org/nightly/rustc/platform-support.html - read - Primary; Tier 1 / Tier 2 targets.
+- [29] rustup book: Windows - Rust project - undated - https://rust-lang.github.io/rustup/installation/windows.html - read - Primary; MSVC target needs Visual Studio build tools.
+- [30] cargo-zigbuild README - rust-cross (GitHub) - undated - https://github.com/rust-cross/cargo-zigbuild - read - Primary; Linux and macOS targets only, glibc version suffix.
+- [31] Rust compiler performance survey 2025 results - Rust Blog - 2025-09-10 - https://blog.rust-lang.org/2025/09/10/rust-compiler-performance-survey-2025-results - read - Primary; build satisfaction 6/10, incremental rebuild complaints.
+- [32] Rust vs Go - JetBrains Rust blog - 2025-06-12 - https://blog.jetbrains.com/rust/2025/06/12/rust-vs-go/ - snippet-only - Secondary citation of a 2024 survey learning-effort figure (62%); not checked against the survey.
+- [33] clap documentation - docs.rs - undated (4.6.x) - https://docs.rs/clap/latest/clap/ - read - Primary; derive/builder APIs, completions via clap_complete.
+- [34] spf13/cobra - GitHub - undated - https://github.com/spf13/cobra - read - Primary; completions incl. PowerShell, used by Kubernetes, Hugo, GitHub CLI.
+- [35] urfave/cli - GitHub - undated - https://github.com/urfave/cli - read - Primary; v3, run by unpaid volunteers.
+- [36] alecthomas/kong - GitHub - undated - https://github.com/alecthomas/kong - read - Primary; struct-tag CLI parser, stable 1.0.
+- [37] GoReleaser customization - goreleaser.com - undated - https://goreleaser.com/customization/ - read - Primary; builders for Go, Rust, Zig and others; Homebrew, winget, Scoop, nFPM.
+- [38] GoReleaser: winget - goreleaser.com - undated - https://goreleaser.com/customization/winget/ - read - Primary; manifest + PR to winget-pkgs, limits.
+- [39] dist (formerly cargo-dist) - axodotdev (GitHub) - undated - https://github.com/axodotdev/cargo-dist - read - Primary; release workflow and installers for Rust.
+- [40] dist changelog - axodotdev - 2026-11-01 (latest entry) - https://axodotdev.github.io/cargo-dist/changelog - read - Primary; v0.34.0 on 2026-11-01, active development.
+- [41] More Topfew Fun - Tim Bray - 2020-07-01 - https://www.tbray.org/ongoing/When/202x/2020/07/01/More-Topfew-Fun - read - Primary (practitioner); tuned Go beat a Rust port; old, one tool.
+- [42] Release of Viddy v1.0.0: migration from Go to Rust - sachaos (dev.to) - 2024-08-22 - https://dev.to/sachaos/release-of-viddy-v100-migration-from-go-to-rust-2g41 - read - Primary (maintainer); build times, dependency counts.
+- [43] Life as a Go developer on Windows - DoltHub - 2025-04-04 - https://www.dolthub.com/blog/2025-04-04-go-windows-developer/ - read - Primary (practitioner); Windows file locking, paths, cgo toolchain.
+- [44] Cross-compiling Go and hidden uses of cgo - Dominik Honnef - undated - https://dominik.honnef.co/articles/cross-compiling-go-and-hidden-uses-of-cgo/ - snippet-only - Runtime breakage of cross-compiled binaries that depend on cgo.
+- [45] Antivirus issue with Go binaries on Windows - golang-nuts (Google Groups) - undated - https://groups.google.com/g/golang-nuts/c/bFQomXKWXOs - snippet-only - Forum recap of Defender false positives.
+- [46] Dealing with Dependencies in Rust - Tweede Golf - undated - https://tweedegolf.nl/en/blog/104/dealing-with-dependencies-in-rust/ - snippet-only - Tokio dependency count, sudo-rs pruning.
+- [47] I shipped Rust, I can't write Rust - Julien Danjou - 2026-06-09 - https://julien.danjou.info/blog/i-shipped-rust-i-cant-write-rust/ - read - Primary (practitioner experience); AI-written Python-to-Rust CLI port, review cost.
+- [48] mcpzip Rust rewrite - hypercall - 2026-03-27 - https://hypercall-public.github.io/mcpzip/blog/rust-rewrite - read - Primary (vendor, promotional); Go to Rust binary 11 MB to 5.8 MB.
+- [49] Rewrote cqlsh in Rust - ScyllaDB - 2026-06-02 - https://www.scylladb.com/2026/06/02/rewrote-cqlsh-in-rust/ - read - Primary (vendor); Python to Rust for packaging, no speed figures.
+- [50] My open-source security scanner got flagged as a trojan by Windows Defender - dev.to - undated - https://dev.to/tana_shahh/my-open-source-security-scanner-got-flagged-as-a-trojan-by-windows-defender-558n - snippet-only - Anecdote: downloaded Go binary flagged.
+- [51] Go Developer Survey 2024 H1 Results - Go Blog - 2024 - https://go.dev/blog/survey2024-h1-results - snippet-only - Error-handling verbosity 13%, second-ranked challenge.
+
+Access: 43 read, 8 snippet-only.
