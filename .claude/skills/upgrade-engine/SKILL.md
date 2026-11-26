@@ -53,9 +53,10 @@ is the idea to use; if empty, you pick one.
 - **Step 7:** if the change is worse: `git switch main`, `git branch -D engine/<short-name>`, push nothing,
   and end with `RESULT: dropped <one-line reason, both scores>`.
 - **Step 8** (kept): two commits, engine first (`engine vX.Y.Z: <idea>`, with `ideas.md`), then the topic run
-  (`<slug>: update run with engine vX.Y.Z`). Run `scripts\check.ps1` and `scripts\test-check.ps1` once more, then
-  `git push -u origin engine/<short-name>` and `gh pr create --base main` (ready for review, not a draft). PR body:
-  why this idea, what changed, both eval scores, both counts lines, 2-3 concrete differences, the check output.
-  Never merge, never push to `main`, never force-push. Last line: `RESULT: kept <PR url>`.
-- On any unexpected failure (a check that won't pass, a push or PR error): leave the branch as it is and end with
+  (`<slug>: update run with engine vX.Y.Z`). Run `scripts/check.ps1` and `scripts/test-check.ps1` once more.
+  **Do not push or open the PR** (headless sessions can't push; `run-upgrade.ps1` does it after you finish).
+  Write the PR body to `logs/pr-body.md` (Write tool): why this idea, what changed, both eval scores, both
+  counts lines, 2-3 concrete differences, the check output, and any caveat a reviewer needs. Stay on the
+  `engine/<short-name>` branch with a clean tree. Last line: `RESULT: kept engine/<short-name>`.
+- On any unexpected failure (a check that won't pass): leave the branch as it is and end with
   `RESULT: blocked <what failed>`.

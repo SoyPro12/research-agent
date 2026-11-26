@@ -3,14 +3,18 @@
 #   ... -Idea "text of an idea"   (optional; otherwise Claude picks the recommended idea)
 #   ... -MaxBudgetUsd 15          (spending cap for the session)
 #   ... -CheckOnly                (run the pre-checks only, spend nothing)
+#   ... -PublishOnly              (no session: publish the current engine/* branch, e.g. after a failed push)
 # Result: a ready PR from an engine/* branch, or a dropped/blocked message.
 # Exit codes: 0 kept (PR opened), 1 dropped (change was worse), 2 blocked or error.
 # Review and merge the PR before the next round; the script refuses to start while an engine/* PR is open.
+# The headless session cannot push (Claude Code refuses git push in -p mode, tested 2026-11-26), so this
+# script pushes and opens the PR after the session ends with 'RESULT: kept', once Publish-Round's checks pass.
 # Keep this file pure ASCII (Windows PowerShell 5.1).
 param(
     [string]$Idea = '',
     [double]$MaxBudgetUsd = 15,
-    [switch]$CheckOnly
+    [switch]$CheckOnly,
+    [switch]$PublishOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -20,6 +24,47 @@ Set-Location $Root
 function Stop-Run([string]$Message) {
     Write-Host "BLOCKED: $Message"
     exit 2
+}
+
+$PrBody = Join-Path $Root 'logs\pr-body.md'
+
+# Push the current engine/* branch and open a ready PR, after checking it is safe to publish.
+# Never pushes main, never force-pushes, never merges.
+function Publish-Round {
+    $branch = (git branch --show-current).Trim()
+    if ($branch -notmatch '^engine/[A-Za-z0-9._-]+$') { Stop-Run "publish: current branch '$branch' is not an engine/* branch." }
+    if (git status --porcelain) { Stop-Run "publish: $branch has uncommitted changes." }
+    git fetch -q origin
+    if ($LASTEXITCODE -ne 0) { Stop-Run 'publish: git fetch failed.' }
+    $ahead = [int](git rev-list --count origin/main..HEAD)
+    if ($ahead -lt 1) { Stop-Run "publish: $branch has no commits ahead of origin/main." }
+    # Only engine data, scripts and topic files may change in an unattended round.
+    $files = @(git diff --name-only origin/main...HEAD)
+    $outside = @($files | Where-Object { $_ -notmatch '^(engine|scripts|topics)/' })
+    if ($outside.Count -gt 0) { Stop-Run "publish: $branch changes files outside engine/, scripts/, topics/: $($outside -join ', ')" }
+    foreach ($s in 'check.ps1', 'test-check.ps1') {
+        $out = & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Root "scripts\$s")
+        if ($LASTEXITCODE -ne 0) { Stop-Run "publish: scripts\$s failed:`n$(($out | Select-Object -Last 10) -join "`n")" }
+        Write-Host "$s : $($out | Select-Object -Last 1)"
+    }
+    $title = @(git log --format=%s origin/main..HEAD | Where-Object { $_ -like 'engine v*' }) | Select-Object -Last 1
+    if (-not $title) { $title = "$branch (unattended upgrade round)" }
+    $bodyFile = Join-Path $env:TEMP ('pr-body-' + [guid]::NewGuid().ToString('N') + '.md')
+    $body = if (Test-Path $PrBody) { Get-Content $PrBody -Raw -Encoding UTF8 } else { "Unattended upgrade round; the session wrote no PR body.`n`nCommits:`n" + ((git log --format='- %s' origin/main..HEAD) -join "`n") }
+    $body += "`n`nPushed and opened by scripts/run-upgrade.ps1 after the unattended session (headless sessions cannot push).`n`nGenerated with [Claude Code](https://claude.com/claude-code)`n"
+    [System.IO.File]::WriteAllText($bodyFile, $body, (New-Object System.Text.UTF8Encoding($false)))
+    git push -u origin $branch
+    if ($LASTEXITCODE -ne 0) { Stop-Run "publish: git push of $branch failed." }
+    $url = gh pr create --base main --head $branch --title $title --body-file $bodyFile
+    $prExit = $LASTEXITCODE
+    Remove-Item $bodyFile -ErrorAction SilentlyContinue
+    if ($prExit -ne 0) { Stop-Run "publish: $branch was pushed, but gh pr create failed; open the PR by hand." }
+    Write-Host "PR opened: $url"
+}
+
+if ($PublishOnly) {
+    Publish-Round
+    exit 0
 }
 
 # --- Pre-checks (no tokens spent) ---
@@ -68,7 +113,7 @@ if ($LASTEXITCODE -ne 0) { Stop-Run "Claude Code CLI is not signed in. Sign in o
 $prefixes = @(
     'git status', 'git diff', 'git log', 'git show', 'git rev-parse', 'git fetch', 'git switch',
     'git branch', 'git add', 'git commit',
-    'gh pr list', 'gh pr view', 'gh pr create', 'gh auth status',
+    'gh pr list', 'gh pr view', 'gh auth status',
     'python', 'cat', 'grep', 'sed -n', 'head', 'tail', 'wc', 'diff', 'cp'
 )
 $allowed = @('Read', 'Edit', 'Write', 'Glob', 'Grep', 'Skill', 'Agent', 'WebSearch', 'WebFetch',
@@ -77,9 +122,7 @@ foreach ($p in $prefixes) { $allowed += "Bash(${p}:*)"; $allowed += "PowerShell(
 # The project's check scripts: only this form works headless (tested 2026-11-26). The PowerShell tool refuses
 # nested 'powershell -File', a backslash path never matches a rule, and a ':*' prefix stops at a word boundary.
 $allowed += 'Bash(powershell -NoProfile -ExecutionPolicy Bypass -File scripts/*)'
-# Same word-boundary problem for the push: 'engine/' is followed by the branch name with no space.
-$allowed += 'Bash(git push -u origin engine/*)'
-$allowed += 'PowerShell(git push -u origin engine/*)'
+# No push or PR rules: the session never pushes (Publish-Round does, after the session).
 
 $prompt = ('/upgrade-engine --unattended ' + $Idea).Trim()
 Write-Host "Claude Code: $claude"
@@ -95,6 +138,7 @@ if (-not (Test-Path $logDir)) { New-Item -ItemType Directory $logDir | Out-Null 
 $log = Join-Path $logDir ('upgrade-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.log')
 Write-Host "Log:         $log"
 Write-Host 'Running one round; this usually takes 15-30 minutes...'
+Remove-Item $PrBody -ErrorAction SilentlyContinue   # never publish a PR body left over from an earlier round
 
 $claudeArgs = @('-p', $prompt, '--permission-mode', 'acceptEdits', '--max-budget-usd', "$MaxBudgetUsd", '--output-format', 'text', '--allowedTools') + $allowed
 # Tee-Object in PowerShell 5.1 writes UTF-16; write the log as UTF-8 line by line instead.
@@ -109,6 +153,9 @@ if (-not $result) {
 $result = $result.Trim()
 Write-Host ''
 Write-Host $result
-if ($result -match '^RESULT:\s*kept') { exit 0 }
+if ($result -match '^RESULT:\s*kept') {
+    Publish-Round
+    exit 0
+}
 if ($result -match '^RESULT:\s*dropped') { exit 1 }
 exit 2
