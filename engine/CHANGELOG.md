@@ -3,6 +3,14 @@
 Newest first. Every engine change bumps `VERSION` and adds an entry here.
 Versioning: MAJOR = new workflow or report format, MINOR = new step or rule, PATCH = wording fix.
 
+## v1.2.0 - 2026-11-26
+- Researcher output rules: one source per line (never grouped), access tag at the end of the Sources line, not in Findings.
+- Researchers always run at least 3 searches of their own.
+- Long pages (>~100k chars, WebFetch truncates): use targeted prompts or more specific URLs and say which part was read (e.g. `read (sections 2-3 only)`); claims from unread parts are `snippet-only`.
+- Synthesis splits grouped sources and tags unverifiable ones `snippet-only`.
+- Why: in the v1.1.0 benchmark run one researcher grouped snippet sources into one entry with tags in the findings, one ran no searches, and long docs were silently truncated.
+- Evals unchanged, so scores stay comparable with v1.1.0.
+
 ## v1.1.0 - 2026-11-26
 - Researchers tag every source `read` or `snippet-only` and retry fetching key snippet-only sources once; snippet-only-only claims are capped at low confidence.
 - Synthesis keeps the tags in `sources.md` (plus an `Access: X read, Y snippet-only.` line), marks snippet-only claims as unverified and keeps them out of the Summary.

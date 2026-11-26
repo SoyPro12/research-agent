@@ -13,4 +13,4 @@ Backlog for `/upgrade-engine`. Add ideas from the Notes column in `topics/*/runs
 - (from improving-research-agent) Effort tiers in SKILL.md (1 / 2-4 / 5+ researchers by complexity) plus a fixed delegation template (objective, format, sources, boundaries, budget) and `maxTurns` on researcher.
 - (from improving-research-agent) Tell researchers which shared canonical sources another researcher already covers, to avoid 4x re-reading the same page.
 - (from improving-research-agent) Separate `scripts/check-urls.ps1` URL-liveness check (not part of the offline done-check).
-- (from improving-research-agent v1.1.0 run) Researcher output format: one source per line, never grouped; tag in the Sources line. For long pages (>100k chars) use WebFetch offset / targeted prompts and report which part was read.
+- (from improving-research-agent v1.2.0 run) Researchers must not cite a search engine's summary or 'search synthesis' as a source; cite the underlying page, or leave it out.
