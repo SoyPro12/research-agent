@@ -3,6 +3,14 @@
 Newest first. Every engine change bumps `VERSION` and adds an entry here.
 Versioning: MAJOR = new workflow or report format, MINOR = new step or rule, PATCH = wording fix.
 
+## v1.19.0 - 2026-11-26
+- Researcher "Fetch lean" rule (`.claude/agents/researcher.md`): every WebFetch prompt asks for the passages the sub-question needs (exact quotes, numbers, dates), never a general summary; fetch the smallest page that holds the claim (arXiv abstract before html/pdf, docs section before whole page, changelog entry before full changelog); budget of about 10 searches and 8 fetches (was "about 15 searches", no fetch limit), going over only for a key source or missing counter-evidence. Saved fetches must not turn into snippet citations.
+- Why: the user asked for lower token use. Researchers are ~80% of the counted subagent tokens, and the v1.14.0 and v1.18.0 benchmark Notes both put their ~40% lower token totals down to abstract-page reads and partial docs reads, which the engine did not ask for.
+- SKILL.md, verifier, evals and scripts unchanged.
+- Benchmark run: 11/11 (same as v1.18.0). counts: researchers 5, sources +10 (371 total), read 9/10, verify 10/1/0/0, merged 18, dropped 9, tokens ~129k (v1.18.0: +18, read 12/18, verify 9/4/0/0, merged 15, dropped 9, ~129k). Tokens flat: the v1.18.0 baseline was already a lean abstract-page run, and researchers now cost ~20-25k each at 7-12 tool uses, which points at fixed prompt overhead (follow-up idea in ideas.md). Fewer new sources (+10 vs +18); two researchers stopped below the 3-search minimum.
+- Holdout run (rust-vs-go-cli-tools): 11/11 (same as v1.18.0). counts: researchers 4, sources +14 (86 total), read 13/14, verify 8/5/0/0, merged 5, dropped 8, tokens ~129k (v1.18.0: +21, read 17/21, verify 8/10/0/0, merged 6, dropped 7, ~174k), so about 26% fewer tokens, mostly because no researcher or verifier read long docs pages in full. Kept: neither topic got worse on score or read share; the cost is fewer new sources per run.
+- The benchmark run found that WebFetch ignores the prompt on pre-approved docs domains (issue #73514), so the targeted-prompt part cannot save tokens on Claude Code docs pages (follow-up idea in ideas.md).
+
 ## v1.18.0 - 2026-11-26
 - Same-document keys (`scripts/source-keys.ps1`, used by `check.ps1` and `match-sources.ps1`): a small host-alias table (`$HostAliases`, regex on host/path) maps another host serving the same document to one key: `developers.google.cn` = `developers.google.com`, and `claudeissues.com/issue/<n>-<slug>` = `github.com/anthropics/claude-code/issues/<n>`. New pairs are one line each. 4 new test cases written first and seen failing (`test-check.ps1`: 67 in total), including one that keeps a mirror of a different issue number apart. The existing 343 sources still pass the duplicate check.
 - Why: the v1.16.0 benchmark run merged both pairs by hand because the key could not see them (cross-host copies). Backlog idea from that run.
