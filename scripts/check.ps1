@@ -13,6 +13,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+$MaxReportBytes = 30720   # 30 KB cap on topics\<slug>\report.md (engine v2.0.0)
 $problems = New-Object System.Collections.Generic.List[string]
 
 function Add-Problem([string]$msg) { $problems.Add($msg) }
@@ -110,6 +111,12 @@ if ((Test-Path $topicsDir) -and ($problems.Count -eq 0 -or -not $Topic)) {
         if (-not (Test-Path $report)) { continue }   # brief only = topic not run yet, that's fine
         $reportText = Read-Text $report
 
+        # report.md is the current answer, not a history (engine v2.0.0): older or superseded findings move to archive.md.
+        $reportBytes = (Get-Item $report).Length
+        if ($reportBytes -gt $MaxReportBytes) {
+            Add-Problem "Topic '$name': report.md is $([math]::Ceiling($reportBytes / 1024)) KB, over the $($MaxReportBytes / 1024) KB limit; move older or superseded findings to archive.md"
+        }
+
         if ($reportText -notmatch '(?m)^\s*\*{0,2}Engine:?\*{0,2}:?\s*v?\d+\.\d+\.\d+') {
             Add-Problem "Topic '$name': report.md has no 'Engine: vX.Y.Z' line"
         }
@@ -131,6 +138,15 @@ if ((Test-Path $topicsDir) -and ($problems.Count -eq 0 -or -not $Topic)) {
         $listed = [regex]::Matches($sourcesText, '(?m)^\s*[-*]?\s*\[(\d+)\]') | ForEach-Object { $_.Groups[1].Value }
         foreach ($n in $cited) {
             if ($listed -notcontains $n) { Add-Problem "Topic '$name': citation [$n] is not listed in sources.md" }
+        }
+
+        # archive.md (optional) cites the same sources.md numbers, so its citations must resolve as well.
+        $archive = Join-Path $topicDir.FullName 'archive.md'
+        if (Test-Path $archive) {
+            $archiveCited = [regex]::Matches((Read-Text $archive), '\[(\d+)\]') | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
+            foreach ($n in $archiveCited) {
+                if ($listed -notcontains $n) { Add-Problem "Topic '$name': archive.md citation [$n] is not listed in sources.md" }
+            }
         }
 
         # One entry per document: same arXiv paper (abs/html/pdf, any version), same DOI or same URL twice.

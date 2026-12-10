@@ -12,7 +12,8 @@ When you add or change an item, bump the engine MINOR version (scores across ver
 6. **Dated.** Every source has a date or is marked "undated"; time-sensitive claims say "as of <date>".
 7. **Counter-evidence.** "Where sources disagree" is filled in, or says explicitly that none was found after looking.
 8. **Honest gaps.** "Open questions" lists what could not be confirmed.
-9. **Readable.** Summary is 3-6 bullets; a reader gets the answer in under a minute.
+9. **Readable.** Summary is 3-6 bullets; a reader gets the answer in under a minute; `report.md` is under 30 KB
+   (checked by check.ps1), with older or superseded detail in `archive.md`.
 10. **Update runs only:** "What changed since last run" is present and specific.
 11. **Access honesty.** Every source in `sources.md` is tagged `read` or `snippet-only`, with an `Access:` count line;
     no Summary bullet rests only on snippet-only sources; snippet-only claims in Findings are marked as unverified.

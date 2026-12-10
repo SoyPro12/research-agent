@@ -100,6 +100,17 @@ $cases = @(
         Write-File $r 'topics\demo\report.md' "Engine: v1.2.0`n`n## What changed since last run`n- New: x [1].`n`n## Open questions`n- **New:** y [2].`n" } },
     @{ Name = 'New York / New results not labels'; Expect = 0; Break = { param($r)
         Write-File $r 'topics\demo\report.md' "Engine: v1.2.0`n`nA fact about **New York** [1]. New results: more [2].`n" } },
+    # report.md is the current answer, capped at 30 KB; older findings move to archive.md, whose citations must resolve too.
+    @{ Name = 'report under 30 KB passes';         Expect = 0; Break = { param($r)
+        Write-File $r 'topics\demo\report.md' ("Engine: v1.2.0`nA fact [1].`n" + ('x' * 30000) + "`n") } },
+    @{ Name = 'report over 30 KB fails';           Expect = 1; Break = { param($r)
+        Write-File $r 'topics\demo\report.md' ("Engine: v1.2.0`nA fact [1].`n" + ('x' * 31000) + "`n") } },
+    @{ Name = '-Topic checks report size';         Expect = 1; Args = @('-Topic', 'demo'); Break = { param($r)
+        Write-File $r 'topics\demo\report.md' ("Engine: v1.2.0`nA fact [1].`n" + ('x' * 31000) + "`n") } },
+    @{ Name = 'large archive with good cites passes'; Expect = 0; Break = { param($r)
+        Write-File $r 'topics\demo\archive.md' ("# Archive`n`nAn older fact [2].`n" + ('y' * 40000) + "`n") } },
+    @{ Name = 'archive citation missing from sources'; Expect = 1; Break = { param($r)
+        Write-File $r 'topics\demo\archive.md' "# Archive`n`nAn older fact [5].`n" } },
     # runs.md rows from engine v1.10.0 on start their Notes with a judge-free counts line.
     @{ Name = 'runs row v1.10 with counts passes';  Expect = 0; Break = { param($r)
         Write-File $r 'topics\demo\runs.md' "| Date | Engine | Type | Evals | Notes |`n|------|--------|------|-------|-------|`n| 2026-11-26 | v1.10.0 | update | 11/11 | counts: researchers 5, sources +24 (188 total), read 18/24, verify 11/7/0/0, merged 1, dropped 3, tokens ~450k. Rest of notes. |`n" } },

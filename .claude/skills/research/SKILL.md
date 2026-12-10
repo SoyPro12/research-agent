@@ -20,8 +20,9 @@ Engine version: read `engine/VERSION`. Quality bar: `engine/evals.md`. Follow th
 - **New topic** (no `topics/<slug>/`): ask the user 2-4 scoping questions in one AskUserQuestion call
   (goal / decision it supports, audience, time window, region, what's out of scope).
   Write `topics/<slug>/brief.md` from the answers: Question, Why, Scope, Out of scope, Audience.
-- **Existing topic**: read `brief.md`, `report.md` and the last line of `runs.md`. This is an
-  **update run**: focus on what is new or changed since that date, and keep still-valid findings.
+- **Existing topic**: read `brief.md`, `report.md` and the last line of `runs.md` (not `archive.md`; open it only
+  to check one specific older finding). This is an **update run**: focus on what is new or changed since that
+  date, and keep still-valid findings.
 - If the user says "no questions" or the brief is clear enough, skip the questions and state your assumptions in the brief.
 
 ## 2. Split
@@ -84,6 +85,15 @@ One section per sub-question. Every factual claim ends with [n]. Say how sure yo
 ## Open questions
 ## What changed since last run   (update runs only)
 ```
+
+**Size budget: `report.md` is the current answer, not a history.** Keep it under 30 KB (`check.ps1` fails above
+30,720 bytes; the v1.19.0 benchmark report had grown to 158 KB). Each Findings section holds the findings that
+matter now, one bullet per finding: merge newer evidence into the existing bullet instead of adding a dated
+subsection per run (no "(vX.Y.Z run)" headings). Move superseded, historical or low-value findings to
+`topics/<slug>/archive.md`: append them under `## Archived <YYYY-MM-DD> (engine vX.Y.Z)`, newest at the bottom, and
+never rewrite older archive entries. `archive.md` uses the same `[n]` numbers as `sources.md` (`check.ps1` checks
+they resolve), so never renumber or delete a source that `archive.md` still cites. Steps 5 and 6 cover
+`report.md` only. Mention what moved to the archive in "What changed since last run".
 
 **No "New" labels in the body (update runs).** Write Summary and Findings as one current report, without
 "New:" / "New (vX run):" markers; remove any left over from earlier runs. List what is new or changed in
