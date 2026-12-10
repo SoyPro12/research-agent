@@ -142,6 +142,9 @@ Append to `topics/<slug>/runs.md` (create with header `| Date | Engine | Type | 
 - merged: duplicate entries merged at synthesis. dropped: sources or claims dropped (withdrawn, search summary, unconfirmed).
 - tokens: sum of the subagents' reported token totals, or `tokens n/a` if not shown.
 `check.ps1` fails on a v1.10.0+ row whose Notes don't start with `counts: ... read X/Y ... verify S/P/N/U`.
+Write the counts line exactly in that format (`tokens n/a` when unknown), then regenerate the run table:
+`powershell -NoProfile -ExecutionPolicy Bypass -File scripts\runs-csv.ps1`. It writes `engine/runs.csv`, one row per
+run across all topics; `check.ps1` fails while that file is missing or out of date, or a counts line does not parse.
 
 The Notes column is the input for engine upgrades: write down honestly what went wrong.
 If you notice a reusable engine improvement, append it to `engine/ideas.md`.

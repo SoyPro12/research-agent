@@ -42,7 +42,9 @@ use only the last row (`tail -n 1`), never `head` or `cat`.
      PATCH bumps (wording only) skip the holdout run.
    - `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\check.ps1` must print PASS.
 7. **Judge.** Compare the new eval score, the `counts:` line in runs.md Notes (read share, verify verdicts,
-   merges, drops, tokens) and the report with the baseline. Show the user both scores, both counts lines and
+   merges, drops, tokens) and the report with the baseline. `engine/runs.csv` has the counts of every run side by
+   side (`scripts\runs-csv.ps1 -Show` prints them as a table); it holds only counts, so reading the holdout's rows
+   there is allowed. Show the user both scores, both counts lines and
    2-3 concrete differences. For the holdout topic compare only score and `counts:` line, not the report.
    Keep the change only if neither topic is worse; otherwise `git switch -` and delete the branch. A benchmark
    gain with a holdout loss is the overfitting signal: drop it, and in `ideas.md` note only "worse on holdout".
