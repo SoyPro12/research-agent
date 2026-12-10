@@ -20,6 +20,8 @@ function Add-Problem([string]$msg) { $problems.Add($msg) }
 
 # Get-SourceKey / $SourceUrlPattern: same-document keys, shared with match-sources.ps1.
 . (Join-Path $PSScriptRoot 'source-keys.ps1')
+# Get-RunsCsv: counts lines of topics\*\runs.md as CSV text, shared with runs-csv.ps1.
+. (Join-Path $PSScriptRoot 'runs-data.ps1')
 
 function Read-Text([string]$path) {
     # Read as UTF-8 regardless of BOM; Windows PowerShell 5.1 defaults to ANSI otherwise.
@@ -162,6 +164,23 @@ if ((Test-Path $topicsDir) -and ($problems.Count -eq 0 -or -not $Topic)) {
                 } else { $seen[$k] = $num.Groups[1].Value }
             }
         }
+    }
+}
+
+# 4. engine\runs.csv (all topics, also with -Topic): one row per counts line, written by runs-csv.ps1.
+#    Must exist once any run has a counts line, and must match what runs-csv.ps1 would write now.
+if (-not $Topic -or $problems.Count -eq 0) {
+    $runsCsv = Get-RunsCsv $Root
+    foreach ($p in $runsCsv.Problems) { Add-Problem $p }
+    $csvFile = Join-Path $Root 'engine\runs.csv'
+    if (Test-Path $csvFile) {
+        $have = (Read-Text $csvFile) -replace "\r\n", "`n"
+        if ($have.TrimEnd() -ne $runsCsv.Text.TrimEnd()) {
+            Add-Problem "engine\runs.csv is out of date with topics\*\runs.md; run scripts\runs-csv.ps1"
+        }
+    }
+    elseif ($runsCsv.Rows -gt 0) {
+        Add-Problem "engine\runs.csv is missing; run scripts\runs-csv.ps1"
     }
 }
 

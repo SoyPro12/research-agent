@@ -1,0 +1,14 @@
+topic,date,engine,type,evals,researchers,sources_new,sources_total,read,read_of,verify_supported,verify_partly,verify_not_supported,verify_unreachable,merged,dropped,tokens_k
+improving-research-agent,2026-11-26,1.10.0,update,11/11,5,23,211,16,23,16,5,0,0,17,4,194
+improving-research-agent,2026-11-26,1.11.0,update,11/11,5,27,238,21,27,11,7,0,0,18,5,163
+improving-research-agent,2026-11-26,1.12.0,update,11/11,5,26,264,22,26,14,4,0,0,34,7,183
+improving-research-agent,2026-11-26,1.13.0,update,11/11,5,26,290,24,26,17,1,0,0,11,8,306
+improving-research-agent,2026-11-26,1.14.0,update,11/11,5,17,307,13,17,11,5,1,0,26,8,181
+improving-research-agent,2026-11-26,1.15.0,update,11/11,5,17,324,15,17,12,7,1,0,25,7,199
+improving-research-agent,2026-11-26,1.16.0,update,11/11,5,19,343,11,19,12,8,0,0,36,5,242
+improving-research-agent,2026-11-26,1.18.0,update,11/11,5,18,361,12,18,9,4,0,0,15,9,129
+improving-research-agent,2026-11-26,1.19.0,update,11/11,5,10,371,9,10,10,1,0,0,18,9,129
+improving-research-agent,2026-12-10,2.0.0,update,11/11,0,0,371,0,0,0,0,0,0,0,0,
+rust-vs-go-cli-tools,2026-11-26,1.17.0,new,10/10,4,51,51,43,51,13,6,0,0,5,9,156
+rust-vs-go-cli-tools,2026-11-26,1.18.0,update,11/11,4,21,72,17,21,8,10,0,0,6,7,174
+rust-vs-go-cli-tools,2026-11-26,1.19.0,update,11/11,4,14,86,13,14,8,5,0,0,5,8,129

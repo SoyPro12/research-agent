@@ -27,6 +27,11 @@ function New-GoodProject([string]$root) {
     Write-File $root 'topics\not-run-yet\brief.md' "# Brief`n"
 }
 
+# Writes engine\runs.csv for a fixture project with the real runs-csv.ps1.
+$writeRunsCsv = { param($r)
+    $null = & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'runs-csv.ps1') -Root $r
+}
+
 # Each case: name, expected exit code, and a change applied to a fresh good project.
 $cases = @(
     @{ Name = 'good project passes';            Expect = 0; Break = { param($r) } },
@@ -113,7 +118,24 @@ $cases = @(
         Write-File $r 'topics\demo\archive.md' "# Archive`n`nAn older fact [5].`n" } },
     # runs.md rows from engine v1.10.0 on start their Notes with a judge-free counts line.
     @{ Name = 'runs row v1.10 with counts passes';  Expect = 0; Break = { param($r)
-        Write-File $r 'topics\demo\runs.md' "| Date | Engine | Type | Evals | Notes |`n|------|--------|------|-------|-------|`n| 2026-11-26 | v1.10.0 | update | 11/11 | counts: researchers 5, sources +24 (188 total), read 18/24, verify 11/7/0/0, merged 1, dropped 3, tokens ~450k. Rest of notes. |`n" } },
+        Write-File $r 'topics\demo\runs.md' "| Date | Engine | Type | Evals | Notes |`n|------|--------|------|-------|-------|`n| 2026-11-26 | v1.10.0 | update | 11/11 | counts: researchers 5, sources +24 (188 total), read 18/24, verify 11/7/0/0, merged 1, dropped 3, tokens ~450k. Rest of notes. |`n"
+        & $writeRunsCsv $r } },
+    # engine\runs.csv: one row per counts line, written by runs-csv.ps1; check.ps1 fails when it is missing or stale.
+    @{ Name = 'runs.csv missing fails';             Expect = 1; Break = { param($r)
+        Write-File $r 'topics\demo\runs.md' "| Date | Engine | Type | Evals | Notes |`n|------|--------|------|-------|-------|`n| 2026-11-26 | v1.10.0 | update | 11/11 | counts: researchers 5, sources +24 (188 total), read 18/24, verify 11/7/0/0, merged 1, dropped 3, tokens ~450k. |`n" } },
+    @{ Name = 'runs.csv stale after a new row fails'; Expect = 1; Break = { param($r)
+        Write-File $r 'topics\demo\runs.md' "| Date | Engine | Type | Evals | Notes |`n|------|--------|------|-------|-------|`n| 2026-11-26 | v1.10.0 | update | 11/11 | counts: researchers 5, sources +24 (188 total), read 18/24, verify 11/7/0/0, merged 1, dropped 3, tokens ~450k. |`n"
+        & $writeRunsCsv $r
+        Add-Content -Path (Join-Path $r 'topics\demo\runs.md') -Value "| 2026-11-27 | v1.11.0 | update | 11/11 | counts: researchers 4, sources +10 (198 total), read 9/10, verify 12/2/0/0, merged 0, dropped 0, tokens n/a. |" } },
+    @{ Name = '-Topic checks runs.csv';             Expect = 1; Args = @('-Topic', 'demo'); Break = { param($r)
+        Write-File $r 'topics\demo\runs.md' "| Date | Engine | Type | Evals | Notes |`n|------|--------|------|-------|-------|`n| 2026-11-26 | v1.10.0 | update | 11/11 | counts: researchers 5, sources +24 (188 total), read 18/24, verify 11/7/0/0, merged 1, dropped 3, tokens ~450k. |`n" } },
+    @{ Name = 'runs.csv with CRLF line ends passes'; Expect = 0; Break = { param($r)
+        Write-File $r 'topics\demo\runs.md' "| Date | Engine | Type | Evals | Notes |`n|------|--------|------|-------|-------|`n| 2026-11-26 | v1.10.0 | update | 11/11 | counts: researchers 5, sources +24 (188 total), read 18/24, verify 11/7/0/0, merged 1, dropped 3, tokens n/a. |`n"
+        & $writeRunsCsv $r
+        $p = Join-Path $r 'engine\runs.csv'
+        Write-File $r 'engine\runs.csv' (([System.IO.File]::ReadAllText($p)) -replace "`n", "`r`n") } },
+    @{ Name = 'counts line in a loose format fails'; Expect = 1; Break = { param($r)
+        Write-File $r 'topics\demo\runs.md' "| Date | Engine | Type | Evals | Notes |`n|------|--------|------|-------|-------|`n| 2026-11-26 | v1.10.0 | update | 11/11 | counts: researchers 5, sources +24, read 18/24, verify 11/7/0/0, merged 1, dropped 3, tokens lots. |`n" } },
     @{ Name = 'runs row v1.10 without counts fails'; Expect = 1; Break = { param($r)
         Write-File $r 'topics\demo\runs.md' "| Date | Engine | Type | Evals | Notes |`n|------|--------|------|-------|-------|`n| 2026-11-26 | v1.10.0 | update | 11/11 | 18/24 sources read. |`n" } },
     @{ Name = 'runs row v1.9 without counts passes'; Expect = 0; Break = { param($r)
