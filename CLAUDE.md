@@ -12,6 +12,8 @@ The "engine" is `.claude/skills/research/SKILL.md` + `.claude/agents/researcher.
 
 # Always
 - Before saying a task is done, run the done-check (and test-check if `scripts/` changed); show command + output.
+  No PowerShell (cloud session)? Use the `ci-check` skill: it gets the same result from the Windows CI.
+- After changing a `.ps1` file, have the `ps-compat-reviewer` agent check it.
 - Work on a branch; never commit to `main`. Small commits.
 - Engine changes go through `/upgrade-engine`: bump `engine/VERSION` + `engine/CHANGELOG.md` in the same commit.
 - Never mix an engine change and topic research in one commit.
@@ -20,6 +22,8 @@ The "engine" is `.claude/skills/research/SKILL.md` + `.claude/agents/researcher.
 - Keep `scripts/*.ps1` pure ASCII. Windows PowerShell 5.1 reads BOM-less UTF-8 scripts as ANSI, so
   non-ASCII characters (even an invisible BOM in a regex) silently break them.
 - `topics/<slug>/` with only `brief.md` is valid (topic scoped but not run yet).
+- Edit hooks (`scripts/edit-guard.ps1`, in `.claude/settings.json`) block hand edits of `engine/runs.csv`,
+  allow only appends to `topics/<slug>/archive.md`, and flag non-ASCII in `scripts/*.ps1` after an edit.
 - Don't write report text, long prose or scripts through a Git Bash heredoc: apostrophes break the
   quoting and backslashes can get mangled. Write the file with the Write tool (scripts go in the scratchpad), then run it.
 
