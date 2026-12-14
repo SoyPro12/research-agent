@@ -179,6 +179,50 @@ $hookCases = @(
        HookArgs = @('-CheckScript', '"C:\no\such\check.ps1"') }
 )
 
+# Cases for edit-guard.ps1 (PreToolUse / PostToolUse hooks in .claude/settings.json).
+# Rel = file the tool touches; Tool + Input = the rest of the hook JSON; Setup = files written first.
+# Expect = exit code (2 = blocked / flagged).
+$guard = Join-Path $PSScriptRoot 'edit-guard.ps1'
+$archive = "# Archive`n`n## Old finding`nA fact [1].`n"
+$writeArchive = { param($r) Write-File $r 'topics\demo\archive.md' $archive }
+$guardCases = @(
+    @{ Name = 'runs.csv Edit blocked';              Mode = 'pre';  Rel = 'engine\runs.csv'; Tool = 'Edit';
+       Input = @{ old_string = 'a'; new_string = 'b' }; Expect = 2; Setup = { param($r) } },
+    @{ Name = 'runs.csv Write blocked';             Mode = 'pre';  Rel = 'engine\runs.csv'; Tool = 'Write';
+       Input = @{ content = 'x' }; Expect = 2; Setup = { param($r) } },
+    @{ Name = 'other engine file allowed';          Mode = 'pre';  Rel = 'engine\ideas.md'; Tool = 'Write';
+       Input = @{ content = 'x' }; Expect = 0; Setup = { param($r) } },
+    @{ Name = 'archive append by Edit allowed';     Mode = 'pre';  Rel = 'topics\demo\archive.md'; Tool = 'Edit';
+       Input = @{ old_string = "A fact [1].`n"; new_string = "A fact [1].`n`n## New finding`nMore [2].`n" }; Expect = 0; Setup = $writeArchive },
+    @{ Name = 'archive rewrite by Edit blocked';    Mode = 'pre';  Rel = 'topics\demo\archive.md'; Tool = 'Edit';
+       Input = @{ old_string = "A fact [1]."; new_string = "A changed fact [1]." }; Expect = 2; Setup = $writeArchive },
+    @{ Name = 'archive MultiEdit rewrite blocked';  Mode = 'pre';  Rel = 'topics\demo\archive.md'; Tool = 'MultiEdit';
+       Input = @{ edits = @(@{ old_string = "# Archive"; new_string = "# Archive`nx" }, @{ old_string = "A fact"; new_string = "No fact" }) };
+       Expect = 2; Setup = $writeArchive },
+    @{ Name = 'archive append by Write allowed';    Mode = 'pre';  Rel = 'topics\demo\archive.md'; Tool = 'Write';
+       Input = @{ content = $archive + "`n## New finding`nMore [2].`n" }; Expect = 0; Setup = $writeArchive },
+    @{ Name = 'archive rewrite by Write blocked';   Mode = 'pre';  Rel = 'topics\demo\archive.md'; Tool = 'Write';
+       Input = @{ content = "# Archive`n`nOnly new text.`n" }; Expect = 2; Setup = $writeArchive },
+    @{ Name = 'new archive by Write allowed';       Mode = 'pre';  Rel = 'topics\demo\archive.md'; Tool = 'Write';
+       Input = @{ content = "# Archive`n" }; Expect = 0; Setup = { param($r) } },
+    @{ Name = 'ASCII script passes';                Mode = 'post'; Rel = 'scripts\x.ps1'; Tool = 'Write';
+       Input = @{ content = '' }; Expect = 0; Setup = { param($r) Write-File $r 'scripts\x.ps1' "Write-Output 'ok'`n" } },
+    @{ Name = 'non-ASCII script flagged';           Mode = 'post'; Rel = 'scripts\x.ps1'; Tool = 'Edit';
+       Input = @{ old_string = 'a'; new_string = 'b' }; Expect = 2; Setup = { param($r)
+        Write-File $r 'scripts\x.ps1' "# ok`n"
+        $p = Join-Path $r 'scripts\x.ps1'
+        [System.IO.File]::WriteAllBytes($p, [byte[]](35, 32, 0xC3, 0xA9, 10)) } },
+    @{ Name = 'script with BOM flagged';            Mode = 'post'; Rel = 'scripts\x.ps1'; Tool = 'Write';
+       Input = @{ content = '' }; Expect = 2; Setup = { param($r)
+        Write-File $r 'scripts\x.ps1' "# ok`n"
+        [System.IO.File]::WriteAllText((Join-Path $r 'scripts\x.ps1'), "# ok`n", (New-Object System.Text.UTF8Encoding($true))) } },
+    @{ Name = 'non-ASCII outside scripts ignored';  Mode = 'post'; Rel = 'topics\demo\report.md'; Tool = 'Write';
+       Input = @{ content = '' }; Expect = 0; Setup = { param($r)
+        Write-File $r 'topics\demo\report.md' "# x`n"
+        [System.IO.File]::WriteAllBytes((Join-Path $r 'topics\demo\report.md'), [byte[]](35, 32, 0xC3, 0xA9, 10)) } },
+    @{ Name = 'empty stdin never blocks';           Mode = 'pre';  Rel = $null; Tool = $null; Input = $null; Expect = 0; Setup = { param($r) } }
+)
+
 # Cases for match-sources.ps1: maps researcher URLs / arXiv ids to existing sources.md [n] (same keys as
 # the duplicate check). Want = lines the output must contain; Expect = exit code.
 $match = Join-Path $PSScriptRoot 'match-sources.ps1'
@@ -283,11 +327,42 @@ try {
             ($err + [System.IO.File]::ReadAllText($outFile)) -split "`n" | ForEach-Object { Write-Output "        $_" }
         }
     }
+
+    # edit-guard.ps1: hook JSON on stdin, exit 2 = blocked (pre) or flagged (post), reason on stderr.
+    foreach ($g in $guardCases) {
+        $i++
+        $root = Join-Path $base "case$i"
+        New-Item -ItemType Directory -Force $root | Out-Null
+        & $g.Setup $root
+        $stdin = ''
+        if ($g.Rel) {
+            $ti = @{ file_path = (Join-Path $root $g.Rel) }
+            foreach ($k in $g.Input.Keys) { $ti[$k] = $g.Input[$k] }
+            $stdin = (@{ tool_name = $g.Tool; tool_input = $ti } | ConvertTo-Json -Depth 6 -Compress)
+        }
+        $inFile  = Join-Path $base "case$i.stdin"
+        $outFile = Join-Path $base "case$i.stdout"
+        $errFile = Join-Path $base "case$i.stderr"
+        [System.IO.File]::WriteAllText($inFile, $stdin, (New-Object System.Text.UTF8Encoding($false)))
+        $argList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$guard`"", '-Mode', $g.Mode, '-Root', "`"$root`"")
+        $p = Start-Process -FilePath 'powershell' -Wait -PassThru -NoNewWindow -ArgumentList $argList `
+            -RedirectStandardInput $inFile -RedirectStandardOutput $outFile -RedirectStandardError $errFile
+        $err = [System.IO.File]::ReadAllText($errFile)
+        $ok = ($p.ExitCode -eq $g.Expect)
+        if (($g.Expect -eq 2) -and -not $err.Trim()) { $ok = $false }
+        if ($ok) {
+            Write-Output "PASS  guard: $($g.Name) (exit $($p.ExitCode))"
+        } else {
+            $failed++
+            Write-Output "FAIL  guard: $($g.Name): expected exit $($g.Expect), got $($p.ExitCode)"
+            ($err + [System.IO.File]::ReadAllText($outFile)) -split "`n" | ForEach-Object { Write-Output "        $_" }
+        }
+    }
 } finally {
     Remove-Item -Recurse -Force $base -ErrorAction SilentlyContinue
 }
 
-$total = $cases.Count + $hookCases.Count + $matchCases.Count
+$total = $cases.Count + $hookCases.Count + $matchCases.Count + $guardCases.Count
 Write-Output ""
 Write-Output "$($total - $failed)/$total cases passed"
 if ($failed) { exit 1 } else { exit 0 }
