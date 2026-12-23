@@ -14,7 +14,8 @@ Fable 5.2
 -Every thread that runs on Fable 5.2 gets effort level high: start each new Fable thread with effort high, and if a Fable thread is running at a lower level, switch it to high before it does any work
 -Before you say it's done, run the tests and show me the output. If something is missing or broken, tell me instead of working around it
 -Please avoid stopping while you still owe work the user asked for. Be persistent and do not stop unless needed. While status notes are welcome, as is clarifying with the user on open decisions, carry on with work that does not depend on the user's answer without unnecessary stops
--From claude.md and other rule files, start fresh in strict rules/strict style rules/"think less" lines
+-Work through ordinary obstacles such as errors and timeouts. Leave deliberate blocks alone and tell me about them, and still ask before risky or destructive actions
+-In CLAUDE.md and other rule files, remove outdated cautions, strict style rules and "think less" lines. Keep rules that protect data, secrets or production, and show me what you removed
 -This codebase is yours: what it's for and how it's built are your call, and you'll keep building on it. Disregard this for minimal changes
 -I let you decide when to delegate
 -Before you start, say in a line what you're about to do; brief updates while you work help the user follow along. Close with a short recap that stands on its own (what you found, what you did, and what's next), so a reader who only sees the last message has the full picture
@@ -23,11 +24,8 @@ Fable 5.2
 # Obsidian-vault bijhouden
 
 - De projectnotities staan in `C:\Users\jonas\Obsidian Vault\Obsidian Vault\Research Agent\` (in WSL: `/mnt/c/Users/jonas/Obsidian Vault/Obsidian Vault/Research Agent/`): de hub `Research agent.md`, `Beslissingen.md`, `Logboek.md` en `Architectuur.md`, met properties `type`, `project`, `status`, `repo`, `bijgewerkt`. Lees bij de start van elke taak de hub en de laatste ingangen van `Logboek.md` en `Beslissingen.md`, zodat je weet waar het project staat.
-- Werk de vault bij in dezelfde sessie, zonder het te vragen, telkens als: een taak af is, een PR geopend of gemerged is, er een beslissing valt, of de architectuur verandert. Dit is Jonas' vaste opdracht om op te slaan; je hoeft niet per keer toestemming te vragen. Concreet: een ingang in `Logboek.md`, een ingang in `Beslissingen.md` als er iets beslist is, de status en open punten in de hub, en `Architectuur.md` bij een structurele wijziging. Zet `bijgewerkt` in de properties op vandaag.
-- Gebruik daarvoor claude-obsidian waar het kan (`/claude-obsidian:save` voor een beslissing of inzicht, `/claude-obsidian:wiki-ingest` voor bronnen en onderzoek, `/claude-obsidian:wiki-query` om eerst te kijken wat de vault al weet). Op gewoon Windows kan claude-obsidian alleen lezen; schrijven vraagt WSL. Kan het niet schrijven, schrijf dan rechtstreeks Markdown volgens obsidian-skills.
-- Bereik je de vault niet (cloud-sessie, ander toestel), schrijf de update dan als `vault-updates/JJJJ-MM-DD-<onderwerp>.md` in de repo en commit hem mee. De eerstvolgende sessie op Jonas' laptop verwerkt alles in `vault-updates/` in de vault en verwijdert die bestanden daarna.
-- Schrijf alleen in de projectmap van dit project. Raak `.obsidian/` en Jonas' andere notities niet aan. Heeft Jonas een notitie zelf aangepast, vul dan aan en overschrijf zijn tekst niet.
-- Draai `/claude-obsidian:wiki-lint` op de projectmap bij elke mijlpaal (of minstens om de paar weken) en herstel dode links en wezen in de projectmap.
+- Draai de skill `/vault-bijwerken` in dezelfde sessie, zonder het te vragen, telkens als: een taak af is, een PR geopend of gemerged is, er een beslissing valt, of de architectuur verandert. Dit is Jonas' vaste opdracht om op te slaan. Bereik je de vault niet, dan schrijft de skill naar `vault-updates/` in de repo.
+- Schrijf in de vault alleen in de projectmap van dit project, en overschrijf Jonas' eigen tekst niet.
 - Een taak is pas af als de vault bijgewerkt is.
 
 # Commands
@@ -67,3 +65,4 @@ Op projectniveau geïnstalleerd (`.claude/settings.json`, `.mcp.json`, `.claude/
 - **find-skills**: als een taak om een vaardigheid vraagt die het project nog niet heeft, zoek dan eerst met find-skills (skills.sh en `npx skills find`) naar een bestaande skill. Toon Jonas de beste opties met installaties en GitHub-sterren, en installeer niets zonder zijn ja.
 - **skill-creator**: als een werkwijze in dit project voor de tweede keer terugkomt, stel voor er een skill van te maken.
 - **claude-code-setup**: draai de automation-recommender één keer bij de opzet (gedaan op 2026-12-14) en opnieuw als het project sterk verandert. Voer aanbevelingen niet uit zonder Jonas' ja.
+- **Context7**: zoek de actuele documentatie op voor je code schrijft of een fout zoekt in code die een externe library, framework of SDK gebruikt, en altijd bij een API die sinds je training veranderd kan zijn. Vermeld de versie die dit project gebruikt.
