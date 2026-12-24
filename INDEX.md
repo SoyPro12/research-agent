@@ -59,4 +59,4 @@ the research.
 Every report in `topics/` and every file in `docs/` needs a link here; `scripts/check.ps1` fails when
 one is missing or when a link points at a file that does not exist. Write the line for a reader in
 another project: what the document answers and when to open it. The rule for new documents is in
-`CLAUDE.md` under "Onderzoeksbibliotheek".
+`CLAUDE.md` under "Research library".
