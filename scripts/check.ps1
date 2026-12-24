@@ -40,6 +40,21 @@ function Test-Frontmatter([string]$path) {
     }
 }
 
+function Test-RepoPath([string]$root, [string]$rel) {
+    # True when $rel (forward slashes) names a file or folder under $root with exactly this casing.
+    # Test-Path ignores case on Windows, while the same link on GitHub would be broken.
+    $dir = $root
+    foreach ($part in ($rel -split '/')) {
+        if (-not $part -or $part -eq '.') { continue }
+        if ($part -eq '..') { return $false }
+        if (-not (Test-Path -LiteralPath $dir -PathType Container)) { return $false }
+        $hit = Get-ChildItem -LiteralPath $dir -Force -ErrorAction SilentlyContinue | Where-Object { $_.Name -ceq $part }
+        if (-not $hit) { return $false }
+        $dir = Join-Path $dir $part
+    }
+    return $true
+}
+
 if ($Topic -and ($Topic -notmatch '^[a-z0-9][a-z0-9-]*$')) {
     Add-Problem "-Topic '$Topic' is not a topic slug (lowercase letters, digits, dashes)"
 }
@@ -181,6 +196,54 @@ if (-not $Topic -or $problems.Count -eq 0) {
     }
     elseif ($runsCsv.Rows -gt 0) {
         Add-Problem "engine\runs.csv is missing; run scripts\runs-csv.ps1"
+    }
+}
+
+# 5. INDEX.md: the list other projects read to find a document. Every topics\<slug>\report.md and every
+#    docs\*.md needs a link in it, and its relative links must point at files that exist.
+#    With -Topic only that topic's link is checked, so a /research run cannot finish without its line.
+if (-not $Topic -or $problems.Count -eq 0) {
+    $needed = @()
+    if (Test-Path $topicsDir) {
+        $indexTopics = Get-ChildItem $topicsDir -Directory
+        if ($Topic) { $indexTopics = $indexTopics | Where-Object { $_.Name -eq $Topic } }
+        foreach ($indexTopic in $indexTopics) {
+            if (Test-Path (Join-Path $indexTopic.FullName 'report.md')) { $needed += "topics/$($indexTopic.Name)/report.md" }
+        }
+    }
+    $docsDir = Join-Path $Root 'docs'
+    if (-not $Topic -and (Test-Path $docsDir -PathType Container)) {
+        foreach ($doc in (Get-ChildItem $docsDir -File | Where-Object { $_.Extension -eq '.md' })) { $needed += "docs/$($doc.Name)" }
+    }
+
+    $indexFile = Join-Path $Root 'INDEX.md'
+    if (-not (Test-Path $indexFile)) {
+        if ($needed.Count -gt 0) {
+            Add-Problem "INDEX.md is missing; it must link to every topics\<slug>\report.md and every docs\*.md"
+        }
+    }
+    else {
+        # Link targets inside the repo, as written: "](path)". Web links, mailto: and #anchors are skipped.
+        $targets = @()
+        foreach ($link in [regex]::Matches((Read-Text $indexFile), '\]\(\s*<?([^)\s>]+)')) {
+            $target = $link.Groups[1].Value
+            if (($target -match '^[A-Za-z][A-Za-z0-9+.-]*:') -or $target.StartsWith('#')) { continue }
+            $target = [uri]::UnescapeDataString(($target -replace '[#?].*$', ''))
+            $target = ($target -replace '\\', '/') -replace '^(\./)+', ''
+            if ($target -and ($targets -cnotcontains $target)) { $targets += $target }
+        }
+        foreach ($path in $needed) {
+            if ($targets -cnotcontains $path) {
+                Add-Problem "INDEX.md has no link to $path; add a line that says what it answers and when to read it"
+            }
+        }
+        if (-not $Topic) {
+            foreach ($target in $targets) {
+                if (-not (Test-RepoPath $Root $target)) {
+                    Add-Problem "INDEX.md links to '$target', which does not exist (GitHub paths are case-sensitive)"
+                }
+            }
+        }
     }
 }
 

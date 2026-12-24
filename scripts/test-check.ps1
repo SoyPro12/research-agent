@@ -14,6 +14,9 @@ function Write-File([string]$root, [string]$rel, [string]$content) {
     [System.IO.File]::WriteAllText($path, $content, (New-Object System.Text.UTF8Encoding($false)))
 }
 
+# INDEX.md of the good project: one link per report (topics\not-run-yet has no report, so no line).
+$goodIndex = "# Index`n`n- [Demo](topics/demo/report.md): a demo report.`n"
+
 function New-GoodProject([string]$root) {
     $fm = "---`nname: x`ndescription: y`n---`nbody`n"
     Write-File $root '.claude\skills\research\SKILL.md' $fm
@@ -25,6 +28,7 @@ function New-GoodProject([string]$root) {
     Write-File $root 'topics\demo\report.md' "# Report`n**Engine:** v1.2.0`n`nA fact [1]. Another [2].`n"
     Write-File $root 'topics\demo\sources.md' "- [1] A - https://a.example - 2026`n- [2] B - https://b.example - 2025`n"
     Write-File $root 'topics\not-run-yet\brief.md' "# Brief`n"
+    Write-File $root 'INDEX.md' $goodIndex
 }
 
 # Writes engine\runs.csv for a fixture project with the real runs-csv.ps1.
@@ -157,7 +161,39 @@ $cases = @(
         Write-File $r '.claude\skills\research\SKILL.md' "---`nname: x`ndescription: y`nhooks:`n  Stop:`n    - hooks:`n        - command: powershell -File scripts/stop-hook.ps1`n---`n"
         Write-File $r 'scripts\stop-hook.ps1' "exit 0`n" } },
     @{ Name = 'skill hook script missing fails';   Expect = 1; Break = { param($r)
-        Write-File $r '.claude\skills\research\SKILL.md' "---`nname: x`ndescription: y`nhooks:`n  Stop:`n    - hooks:`n        - command: powershell -File scripts/stop-hook.ps1`n---`n" } }
+        Write-File $r '.claude\skills\research\SKILL.md' "---`nname: x`ndescription: y`nhooks:`n  Stop:`n    - hooks:`n        - command: powershell -File scripts/stop-hook.ps1`n---`n" } },
+    # INDEX.md is the list other projects read: every report and every docs\*.md needs a link in it,
+    # and its relative links must point at files that exist, with the exact casing GitHub needs.
+    @{ Name = 'INDEX.md missing fails';             Expect = 1; Break = { param($r) Remove-Item (Join-Path $r 'INDEX.md') } },
+    @{ Name = 'report not linked in INDEX.md fails'; Expect = 1; Break = { param($r)
+        Write-File $r 'INDEX.md' "# Index`n`nThe demo report is topics/demo/report.md, without a link.`n" } },
+    @{ Name = 'no reports or docs: no INDEX.md needed'; Expect = 0; Break = { param($r)
+        Remove-Item (Join-Path $r 'topics\demo\report.md'), (Join-Path $r 'topics\demo\sources.md'), (Join-Path $r 'INDEX.md') } },
+    @{ Name = 'docs file not linked in INDEX.md fails'; Expect = 1; Break = { param($r)
+        Write-File $r 'docs\2026-01-01-note.md' "# Note`n" } },
+    @{ Name = 'docs file linked in INDEX.md passes';  Expect = 0; Break = { param($r)
+        Write-File $r 'docs\2026-01-01-note.md' "# Note`n"
+        Write-File $r 'INDEX.md' ($goodIndex + "- [Note](docs/2026-01-01-note.md): a note.`n") } },
+    @{ Name = 'non-Markdown file in docs needs no line'; Expect = 0; Break = { param($r)
+        Write-File $r 'docs\figure.svg' "<svg/>`n" } },
+    @{ Name = 'INDEX.md link to a missing file fails'; Expect = 1; Break = { param($r)
+        Write-File $r 'INDEX.md' ($goodIndex + "- [Gone](docs/gone.md): removed.`n") } },
+    @{ Name = 'INDEX.md link with wrong casing fails'; Expect = 1; Break = { param($r)
+        Write-File $r 'INDEX.md' ($goodIndex + "- [Sources](topics/demo/Sources.md)`n") } },
+    @{ Name = 'INDEX.md link through a file fails';   Expect = 1; Break = { param($r)
+        Write-File $r 'INDEX.md' ($goodIndex + "- [Odd](topics/demo/report.md/report.md)`n") } },
+    @{ Name = 'report linked with wrong casing fails'; Expect = 1; Break = { param($r)
+        Write-File $r 'INDEX.md' "# Index`n`n- [Demo](Topics/demo/report.md)`n" } },
+    @{ Name = 'INDEX.md web links and anchors pass';  Expect = 0; Break = { param($r)
+        Write-File $r 'INDEX.md' ($goodIndex + "- [Web](https://a.example/x) and [top](#index), [sources](./topics/demo/sources.md#list), [mail](mailto:a@a.example)`n") } },
+    @{ Name = '-Topic checks its INDEX.md link';      Expect = 1; Args = @('-Topic', 'demo'); Break = { param($r)
+        Write-File $r 'INDEX.md' "# Index`n" } },
+    @{ Name = '-Topic fails without INDEX.md';        Expect = 1; Args = @('-Topic', 'demo'); Break = { param($r) Remove-Item (Join-Path $r 'INDEX.md') } },
+    @{ Name = '-Topic ignores docs and other links';  Expect = 0; Args = @('-Topic', 'demo'); Break = { param($r)
+        Write-File $r 'docs\2026-01-01-note.md' "# Note`n"
+        Write-File $r 'INDEX.md' ($goodIndex + "- [Gone](docs/gone.md)`n") } },
+    @{ Name = '-Topic without a report needs no link'; Expect = 0; Args = @('-Topic', 'not-run-yet'); Break = { param($r)
+        Write-File $r 'INDEX.md' "# Index`n" } }
 )
 
 # Cases for stop-hook.ps1. Marker = slug written to .research-running (no marker = no run in progress).

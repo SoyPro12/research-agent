@@ -28,6 +28,19 @@ Fable 5.2
 - Schrijf in de vault alleen in de projectmap van dit project, en overschrijf Jonas' eigen tekst niet.
 - Een taak is pas af als de vault bijgewerkt is.
 
+# Research library
+- This repository is where Jonas' other projects read the research (his decision of 2026-12-24). They open
+  `INDEX.md` first, so a document without a line there is one they will not find.
+- A `/research` report lives in `topics/<slug>/`. Every other document written for Jonas in this project
+  (a Claude Doc, a tools overview, a code check, an audit) also gets a Markdown copy in
+  `docs/<yyyy-mm-dd>-<slug>.md`, in the same session, with front matter `title`, `date`, `language`, `about`,
+  `kind` and `claude_doc` (the link, when there is one). Links between documents point at the files here.
+- Add or update the line in `INDEX.md` in the same commit: what the document answers and when to read it.
+  `check.ps1` fails on a report or a `docs/*.md` file without a link, and on a link to a file that is missing.
+- A document counts as delivered once it is in the repository and in the index.
+- The repository is public. Keep secrets, credentials and private details about Jonas out of `docs/`, `topics/`
+  and `INDEX.md`. A document about a private repository or private data needs Jonas' yes before it goes in.
+
 # Commands
 - Done-check: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\check.ps1` (must print PASS)
 - Test the checker: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\test-check.ps1`
