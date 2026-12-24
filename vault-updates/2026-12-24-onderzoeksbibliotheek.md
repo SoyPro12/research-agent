@@ -14,7 +14,7 @@ Gemaakt in een cloud-sessie zonder toegang tot de vault. Verwerk dit op de lapto
 ## 2026-12-24: onderzoek beschikbaar voor andere projecten
 
 - Jonas vroeg dat alles wat de research agent schrijft bruikbaar is in zijn andere projecten, en dacht aan Obsidian. De vault staat op de laptop en is voor cloud-projecten niet bereikbaar, dus de repo op GitHub is de gedeelde plek geworden (zie [[Beslissingen]]).
-- Nieuw in de repo (PR 27): `INDEX.md` met één regel per rapport en document, de map `docs/` met Markdown-kopieën van de vier Claude Docs (doorlichting van de repo, hulpmiddelen voor de robot-roguelite, de UAF-samenvatting, de codecheck tegen de zes UAF-regels) en een `README.md` met de instructie voor andere projecten.
+- Nieuw in de repo (PR 27, op 2026-12-24 gemerged op vraag van Jonas): `INDEX.md` met één regel per rapport en document, de map `docs/` met Markdown-kopieën van de vier Claude Docs (doorlichting van de repo, hulpmiddelen voor de robot-roguelite, de UAF-samenvatting, de codecheck tegen de zes UAF-regels) en een `README.md` met de instructie voor andere projecten.
 - `check.ps1` bewaakt de index: een rapport of een bestand in `docs/` zonder link in `INDEX.md` laat de done-check falen, net als een link naar een bestand dat niet bestaat. Vijftien nieuwe gevallen in `test-check.ps1`.
 - De research-skill zelf is niet gewijzigd (dat is een engine-wijziging en loopt via `/upgrade-engine`). De check dwingt de indexregel af; het idee om stap 7 aan te vullen staat in `engine/ideas.md`.
 - De repo is publiek. De codecheck beschrijft de game, maar die repo is zelf ook publiek, dus er komt niets nieuws naar buiten.
