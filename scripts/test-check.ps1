@@ -180,6 +180,8 @@ $cases = @(
         Write-File $r 'INDEX.md' ($goodIndex + "- [Gone](docs/gone.md): removed.`n") } },
     @{ Name = 'INDEX.md link with wrong casing fails'; Expect = 1; Break = { param($r)
         Write-File $r 'INDEX.md' ($goodIndex + "- [Sources](topics/demo/Sources.md)`n") } },
+    @{ Name = 'INDEX.md link through a file fails';   Expect = 1; Break = { param($r)
+        Write-File $r 'INDEX.md' ($goodIndex + "- [Odd](topics/demo/report.md/report.md)`n") } },
     @{ Name = 'report linked with wrong casing fails'; Expect = 1; Break = { param($r)
         Write-File $r 'INDEX.md' "# Index`n`n- [Demo](Topics/demo/report.md)`n" } },
     @{ Name = 'INDEX.md web links and anchors pass';  Expect = 0; Break = { param($r)
