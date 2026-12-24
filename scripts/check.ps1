@@ -48,7 +48,7 @@ function Test-RepoPath([string]$root, [string]$rel) {
         if (-not $part -or $part -eq '.') { continue }
         if ($part -eq '..') { return $false }
         if (-not (Test-Path -LiteralPath $dir -PathType Container)) { return $false }
-        $hit =Get-ChildItem -LiteralPath $dir -Force -ErrorAction SilentlyContinue | Where-Object { $_.Name -ceq $part }
+        $hit = Get-ChildItem -LiteralPath $dir -Force -ErrorAction SilentlyContinue | Where-Object { $_.Name -ceq $part }
         if (-not $hit) { return $false }
         $dir = Join-Path $dir $part
     }
