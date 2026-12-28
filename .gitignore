@@ -4,3 +4,6 @@ CLAUDE.local.md
 .research-running
 .research-running.blocks
 logs/
+
+# Playwright CLI: snapshots en logs (kunnen gevoelige gegevens bevatten)
+.playwright-cli/
