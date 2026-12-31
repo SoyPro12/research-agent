@@ -59,6 +59,11 @@ the research.
 - [Doorlichting research-agent repo](docs/2026-12-10-doorlichting-research-agent.md)
   (Dutch, 2026-12-10). Audit of this repository at engine v1.19.0 with a six-step plan. Steps 1, 2
   and 5 are done since. Useful as history of why the engine looks the way it does.
+- [Prompt-audit research-agent](docs/2026-12-31-prompt-audit.md)
+  (Dutch, 2026-12-31). Audit of this repository's instruction files (`CLAUDE.md`, skills, agents) at
+  engine v2.1.0, against Claude Fable 5.2 and Claude Sonnet 5.6: eleven findings and a proposed diff,
+  none of it applied. Read it before editing `CLAUDE.md` or the engine prompts, or when picking the
+  next `/upgrade-engine` idea.
 
 ## Adding to this index
 
