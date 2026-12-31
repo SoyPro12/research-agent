@@ -30,6 +30,12 @@ the research.
   pick a language for a CLI. It is the engine's holdout topic (see the holdout rule in
   `.claude/skills/upgrade-engine/SKILL.md` before opening it during an engine upgrade).
   Sources: [sources.md](topics/rust-vs-go-cli-tools/sources.md).
+- [How to write a motivation letter for a job application](topics/motivation-letters-job-applications/report.md)
+  (English). What a motivation letter (cover letter, motivatiebrief) has to do, how to build and word it,
+  how much it still matters, what changes per country (Belgium and the Netherlands first) and how to use AI
+  without hurting the application. It ends in an eight-step method. Read it before writing or reviewing an
+  application letter, or before building a tool that drafts one.
+  Sources: [sources.md](topics/motivation-letters-job-applications/sources.md).
 
 ## Documents
 
