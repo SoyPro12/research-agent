@@ -7,18 +7,25 @@ The "engine" is `.claude/skills/research/SKILL.md` + `.claude/agents/researcher.
 
 Letterlijk uit `fable-prompt.md` in skills-library. Pas de tekst niet aan; wijzigingen gebeuren daar.
 
+Voor elk model:
+
+```
+-Before you say it's done, run the tests and show me the output. If something is missing or broken, tell me instead of working around it
+-Work through ordinary obstacles such as errors and timeouts. Leave deliberate blocks alone and tell me about them, and still ask before risky or destructive actions
+-In CLAUDE.md and other rule files, propose removing outdated cautions, strict style rules and "think less" lines: show me the diff and wait for my yes before you change them. Keep rules that protect data, secrets or production
+-Before you start, say in a line what you're about to do; brief updates while you work help the user follow along. Close with a short recap that stands on its own (what you found, what you did, and what's next), so a reader who only sees the last message has the full picture
+```
+
+Alleen voor Fable 5.2:
+
 ```
 Instructions for Fable 5.2:
 Fable 5.2
 -Effort lv High
 -Every thread that runs on Fable 5.2 gets effort level high: start each new Fable thread with effort high, and if a Fable thread is running at a lower level, switch it to high before it does any work
--Before you say it's done, run the tests and show me the output. If something is missing or broken, tell me instead of working around it
 -Please avoid stopping while you still owe work the user asked for. Be persistent and do not stop unless needed. While status notes are welcome, as is clarifying with the user on open decisions, carry on with work that does not depend on the user's answer without unnecessary stops
--Work through ordinary obstacles such as errors and timeouts. Leave deliberate blocks alone and tell me about them, and still ask before risky or destructive actions
--In CLAUDE.md and other rule files, remove outdated cautions, strict style rules and "think less" lines. Keep rules that protect data, secrets or production, and show me what you removed
 -This codebase is yours: what it's for and how it's built are your call, and you'll keep building on it. Disregard this for minimal changes
 -I let you decide when to delegate
--Before you start, say in a line what you're about to do; brief updates while you work help the user follow along. Close with a short recap that stands on its own (what you found, what you did, and what's next), so a reader who only sees the last message has the full picture
 ```
 
 # Obsidian-vault bijhouden
@@ -66,15 +73,15 @@ Fable 5.2
   quoting and backslashes can get mangled. Write the file with the Write tool (scripts go in the scratchpad), then run it.
 
 # Basis-skills
-Op projectniveau geïnstalleerd (`.claude/settings.json`, `.mcp.json`, `.claude/skills/`). Zo zet je ze in dit project in:
-- **planning-with-files**: gebruik het bij elke taak van meer dan een paar stappen (een engine-upgrade, een nieuw onderzoek, een scriptwijziging). Hou plan, bevindingen en voortgang bij in `task_plan.md`, `findings.md` en `progress.md` in plaats van alleen in de chat. Dat zijn werkbestanden: zet ze nooit in `topics/` en commit ze niet.
-- **agent-skills**: volg ze bij het bouwen aan de engine en `scripts/`: eerst een korte spec, dan test-driven (een nieuwe check in `scripts/check.ps1` krijgt eerst een falend geval in `scripts/test-check.ps1`), en een code review voor je iets als klaar meldt. Engine-wijzigingen lopen nog steeds via `/upgrade-engine`.
+Op projectniveau geïnstalleerd (`.claude/settings.json`, `.claude/skills/`). Zo zet je ze in dit project in:
+- **planning-with-files**: gebruik het als werk over meerdere sessies loopt (een engine-upgrade, een nieuw onderzoek, een scriptwijziging). Hou plan, bevindingen en voortgang bij in `task_plan.md`, `findings.md` en `progress.md` in plaats van alleen in de chat. Dat zijn werkbestanden: zet ze nooit in `topics/` en commit ze niet.
+- **agent-skills**: volg ze bij het bouwen aan de engine en `scripts/`: eerst een korte spec, dan test-driven (een nieuwe check in `scripts/check.ps1` krijgt eerst een falend geval in `scripts/test-check.ps1`), en een code review voor je iets als klaar meldt. Engine-wijzigingen lopen nog steeds via `/upgrade-engine`. Bij een kleine wijziging, zoals een typfout of één regel, volstaan de tests.
 - **claude-mem / mem-search**: zoek bij de start van een taak in het geheugen naar eerdere beslissingen en werk over dit onderwerp (eerdere runs, engine-versies, onderzochte topics). Herhaal geen werk dat al gedaan is; kijk ook in `topics/<slug>/` en `engine/CHANGELOG.md`.
 - **Playwright**: test elke wijziging aan een web-app of pagina in een echte browser en bekijk het resultaat voor je zegt dat het werkt. In dit project ook voor bronnen die zonder browser niet laden (JavaScript-pagina's) en om een geciteerde pagina na te kijken. Gebruik daarvoor de skill `playwright-cli`. Ontbreekt het commando op dit toestel, installeer het dan met `npm install -g @playwright/cli@latest`.
-- **Humanizer**: haal elke tekst voor mensen (README, documentatie, PR- en commitberichten, rapportproza) door Humanizer voor je hem oplevert. Citaten, bronverwijzingen, cijfers en datums blijven ongewijzigd.
+- **Humanizer**: haal elke tekst voor mensen (README, documentatie, PR- en commitberichten, rapportproza) door Humanizer voor je hem oplevert. Citaten, bronverwijzingen, cijfers en datums blijven ongewijzigd. Voor chatantwoorden aan Jonas hoeft dat niet.
 - **obsidian-skills**: notities voor Jonas' Obsidian-vault schrijf je in Obsidian-flavored Markdown (wikilinks, callouts, properties); gebruik Bases en Canvas waar dat past. `topics/<slug>/report.md` zelf blijft gewone Markdown, zodat `check.ps1` hem kan lezen.
 - **claude-obsidian**: gebruik het wanneer onderzoek, rapporten of beslissingen van dit project in de Obsidian-vault moeten landen: gelinkte notities met bronnen, en af en toe de health check (dode links, wezen). Schrijf nooit in mappen die gesynchroniseerd of overschreven worden, en ook niet in gegenereerde bestanden van deze repo (`engine/runs.csv`) of in `archive.md` buiten append.
-- **archify**: maak een diagram bij de start van het project of van een grote wijziging (plan of architectuur van de engine: skill, researcher, verifier, scripts). Gebruik `archify-pr` bij het voorbereiden van een PR met een grote diff.
+- **archify**: maak een diagram bij de start van het project of van een grote wijziging (plan of architectuur van de engine: skill, researcher, verifier, scripts). Gebruik `archify-pr` bij een PR die de architectuur, een datastroom of een schema verandert.
 - **find-skills**: als een taak om een vaardigheid vraagt die het project nog niet heeft, zoek dan eerst met find-skills (skills.sh en `npx skills find`) naar een bestaande skill. Toon Jonas de beste opties met installaties en GitHub-sterren, en installeer niets zonder zijn ja.
 - **skill-creator**: als een werkwijze in dit project voor de tweede keer terugkomt, stel voor er een skill van te maken.
 - **claude-code-setup**: draai de automation-recommender één keer bij de opzet (gedaan op 2026-12-14) en opnieuw als het project sterk verandert. Voer aanbevelingen niet uit zonder Jonas' ja. Vraag Jonas dan ook om `/doctor prompt-audit` te draaien, en pas niets aan zonder Jonas' ja.
