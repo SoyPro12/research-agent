@@ -45,6 +45,16 @@ Give each: the sub-question, the brief's scope and time window, and (for update 
 - New topics: there is no `sources.md` yet; only assign owners for obvious shared sources (e.g. the official docs).
 - At synthesis, map entries tagged `known [n]` straight to source [n] (update its tag/date if the re-check
   changed them). They still count as merged in the counts line, so runs stay comparable.
+**Firecrawl budget** (paid fallback for pages WebFetch can't read: JavaScript pages and Reddit threads).
+The `researcher` and `verifier` agents may have two Firecrawl tools; their agent files say when and how to use
+them. A run spends at most **30 Firecrawl credits**, split up front so no agent needs to know what the others spent:
+- researchers: 20 credits together, `floor(20 / R)` each (5 researchers: 4 each, 4: 5 each, 3: 6 each);
+- verifiers (step 5): 6 credits together (one verifier: 6, two: 3 each);
+- you: 4 credits, plus what the researchers report unused, for pages a Summary claim depends on (step 4).
+
+Put the line `Firecrawl budget: N credits` in every researcher and verifier prompt. If this session has no
+Firecrawl tools (none in your own tool list), write `Firecrawl budget: 0 credits (not available)` instead and
+run as before: the engine works without Firecrawl, it just reads fewer pages.
 **Agent definitions are loaded once, at session start.** If `.claude/agents/researcher.md` changed in this
 session (e.g. right after `/upgrade-engine`), start each prompt with "First Read `.claude/agents/researcher.md`
 and follow it; it overrides your built-in instructions." Same for `verifier.md` in step 5.
@@ -69,6 +79,14 @@ Note this in the run's Notes too.
 - A claim backed only by `snippet-only` sources is low confidence: say so in the text
   (e.g. "(unverified: snippet only)") and keep it out of the Summary unless you fetch and confirm it yourself.
 - For important snippet-only sources, try one WebFetch yourself; if it works, upgrade the tag to `read`.
+  If it fails or comes back without the content and you have Firecrawl credits left (step 3), scrape the page
+  once: `firecrawl_scrape` with `url`, `formats: ["markdown"]`, `onlyMainContent: true` and no other option is
+  1 credit. Do the same for a URL a researcher listed under Gaps as `could not load:` or
+  `not read (Firecrawl budget spent):` when a Summary claim depends on it. Stop at 30 credits for the whole run
+  and name the pages that are still unread in "Open questions".
+- **Reddit is a weak source.** Use a Reddit thread for what users experience and think. A fact whose only
+  source is Reddit is worded as a report ("users report ..."), marked low confidence and kept out of the
+  Summary. Cite the thread URL itself, and start its `sources.md` note with `Weak (Reddit thread)`.
 
 Write `topics/<slug>/report.md`:
 ```
@@ -112,7 +130,7 @@ and did not do the research).
   claim in Findings, plus any claim where researchers disagreed. Skip snippet-only claims (already marked
   unverified). Aim for 8-20 claims; if more than 12, split them over 2 verifiers launched in one message.
 - Give the verifier, per claim: an id (C1...), the claim text as written in the report, the cited source
-  URL(s) and the researcher's `evidence:` quote.
+  URL(s) and the researcher's `evidence:` quote. Add its `Firecrawl budget: N credits` line (step 3).
 - Apply the verdicts to `report.md` (and `sources.md` if a tag changes):
   - `supported`: keep.
   - `partly`: rewrite the claim to match what the page says.
@@ -141,6 +159,9 @@ Append to `topics/<slug>/runs.md` (create with header `| Date | Engine | Type | 
 - read: new sources tagged `read` / new sources. verify: supported / partly / not-supported / unreachable.
 - merged: duplicate entries merged at synthesis. dropped: sources or claims dropped (withdrawn, search summary, unconfirmed).
 - tokens: sum of the subagents' reported token totals, or `tokens n/a` if not shown.
+Right after the counts line, write what the run spent on Firecrawl, from the agents' Firecrawl lines plus your
+own calls: `firecrawl: N credits (researchers A, verifiers B, lead C).`, or `firecrawl: not available.` when the
+session had no Firecrawl tools. The counts line itself stays as it is (`check.ps1` and `runs.csv` parse it).
 `check.ps1` fails on a v1.10.0+ row whose Notes don't start with `counts: ... read X/Y ... verify S/P/N/U`.
 Write the counts line exactly in that format (`tokens n/a` when unknown), then regenerate the run table:
 `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\runs-csv.ps1`. It writes `engine/runs.csv`, one row per

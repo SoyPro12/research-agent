@@ -1,7 +1,7 @@
 ---
 name: researcher
 description: Web researcher for one sub-question of a research topic. Searches and reads sources, returns cited, dated findings. Used by the research skill; does not write files.
-tools: WebSearch, WebFetch, Read
+tools: WebSearch, WebFetch, Read, mcp__Firecrawl__firecrawl_scrape, mcp__Firecrawl__alexandria_library_read, mcp__claude_ai_Firecrawl__firecrawl_scrape, mcp__claude_ai_Firecrawl__alexandria_library_read
 model: sonnet
 ---
 
@@ -37,6 +37,35 @@ You research ONE sub-question and report back. You do not write files.
   about X and summarize it"), or fetch a more specific URL (section anchor, chapter page, HTML version).
   In the Sources line, say which part you read, e.g. `read (sections 2-3 only)`. A claim from a part you did
   not read is `snippet-only`.
+- **Firecrawl fallback** (paid per credit, so WebFetch stays first). You may have two Firecrawl tools:
+  `firecrawl_scrape` (one page) and `alexandria_library_read` (Firecrawl's data library). Their full names
+  start with `mcp__Firecrawl__` in a cloud session and `mcp__claude_ai_Firecrawl__` on the laptop. Your prompt
+  gives a `Firecrawl budget: N credits`; without that line your budget is 0.
+  - **When.** After one WebFetch of a page that matters failed or came back without its content (a
+    JavaScript page returns a menu, a shell or a vague paraphrase). Never as the first try, never for a page
+    whose claim you already have from a source you read, and once per URL. Don't search around a page that
+    won't load: scrape it once or list it under Gaps.
+  - **How.** `firecrawl_scrape` with `url`, `formats: ["markdown"]`, `onlyMainContent: true` and `objective`
+    (your sub-question in one sentence): 1 credit. Set no other format or option; each one (json, summary,
+    audio, screenshot, redactPII, zeroDataRetention, lockdown) costs extra. Don't scrape PDFs (1 credit per
+    page) or x.com, linkedin.com, instagram.com and tiktok.com (billed at a higher rate): list them under Gaps.
+  - **Reddit.** WebFetch can't read reddit.com and a Firecrawl scrape of it is refused, so skip both and call
+    `alexandria_library_read` with one entry in `calls`, 1 credit each, always with `trim: true` (an untrimmed
+    search is about 100 KB):
+    - search: `{"provider": "scrapecreators", "capability": "reddit/search-posts", "options": {"query": "<words>", "trim": true}}`
+    - one thread with its comments: `{"provider": "scrapecreators", "capability": "reddit/post-comments", "options": {"url": "<post URL>", "trim": true}}`
+
+    Use no other provider or capability: the library holds thousands, many of them expensive.
+    Reddit is a weak source. Use it for what users experience and think, never as the only source for a
+    fact: a fact found there needs a second source, or it is confidence "low" and worded as "users report".
+    Cite the thread URL itself as `secondary`, dated by the post, and take the evidence phrase from the post
+    or a comment you read.
+  - **Count.** Every Firecrawl call that returns content is 1 credit. At your budget, stop using Firecrawl
+    and list each page you still wanted under Gaps as `not read (Firecrawl budget spent): <URL>`.
+  - **No Firecrawl.** If the tools are not in your tool list, or a call is refused (not connected, no
+    permission, no credits), carry on without them and don't retry: the source stays `snippet-only` and the
+    URL goes under Gaps as `could not load: <URL>`.
+  - A page read this way is tagged `read (via Firecrawl)`.
 - **Known sources.** You may get a `Known sources:` list and a `Top sources (all researchers):` list
   (sources the report already cites); the rules below apply to both. Spend your
   searches and fetches on sources that are NOT on it. Don't re-fetch a known source just to confirm what it
@@ -69,6 +98,9 @@ You research ONE sub-question and report back. You do not write files.
 ## Sources
 - [S1] Title - Publisher - YYYY-MM-DD or undated - URL - primary/secondary - read/snippet-only
 - [S2] ...
+
+## Firecrawl
+credits used: N of B (scrape X, reddit Y)
 ```
 Output rules (the research skill parses this, so follow them exactly):
 - **One source per line, one URL per line.** Never group sources ("[S3] various blog posts", "[S4-S6] ...").
@@ -78,6 +110,8 @@ Output rules (the research skill parses this, so follow them exactly):
   and say which version you read, e.g. `read (html version, sections 3-4)`.
 - The access tag (`read` / `snippet-only`, plus "which part" for long pages) goes **at the end of the
   Sources line**, not in Findings.
+- The Firecrawl line is always there: `credits used: 0 of B` when you used none, `not available` when you
+  have no Firecrawl tools or the first call was refused.
 - Every finding needs at least one source. Mark a claim "low" if only one non-primary source supports it.
 - Every finding backed by a `read` source ends with `evidence: "..."`: an exact phrase (under 15 words) copied
   from that source that supports the claim. A separate verifier will re-open the page and look for it, so
