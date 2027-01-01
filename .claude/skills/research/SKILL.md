@@ -63,8 +63,9 @@ and follow it; it overrides your built-in instructions." Same for `verifier.md` 
 **Match first (update runs).** Save all researcher reports into one scratchpad file (Write tool) and run
 `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/match-sources.ps1 -Topic <slug> -InputFile <file>`.
 Each `[n]` line is a re-found existing source: merge it into [n] (tagged `known` or not), never add it again.
-Only `new` lines become new entries. Its `matched M of K` line gives the re-found count for the Notes; `merged` in
-the counts line is still every entry merged (matched entries plus same-document pairs inside this run).
+Only `new` lines become new entries, and a URL that appears only under a researcher's Gaps is not a source:
+skip its line. Its `matched M of K` line gives the re-found count for the Notes; `merged` in the counts line is
+still every entry merged (matched entries plus same-document pairs inside this run).
 Merge the researchers' findings. Renumber sources into one list without duplicates.
 **Deduplicate by document, not by URL:** the same paper or page under different URLs (arXiv abs / html / pdf,
 v1 / v2, DOI link and publisher page, `www.` or trailing-slash variants) is one source. Use the canonical URL
@@ -80,10 +81,11 @@ Note this in the run's Notes too.
   (e.g. "(unverified: snippet only)") and keep it out of the Summary unless you fetch and confirm it yourself.
 - For important snippet-only sources, try one WebFetch yourself; if it works, upgrade the tag to `read`.
   If it fails or comes back without the content and you have Firecrawl credits left (step 3), scrape the page
-  once: `firecrawl_scrape` with `url`, `formats: ["markdown"]`, `onlyMainContent: true` and no other option is
-  1 credit. Do the same for a URL a researcher listed under Gaps as `could not load:` or
-  `not read (Firecrawl budget spent):` when a Summary claim depends on it. Stop at 30 credits for the whole run
-  and name the pages that are still unread in "Open questions".
+  once: `firecrawl_scrape` with `url`, `formats: ["markdown"]`, `onlyMainContent: true`, `objective` and nothing
+  else is 1 credit. Never a PDF, or a reddit.com, x.com, linkedin.com, instagram.com or tiktok.com URL. Do the
+  same for a URL a researcher listed under Gaps as `could not load:` or `not read (Firecrawl budget spent):`
+  when a Summary claim depends on it. Stop at your own budget; the verifiers' 6 credits are not yours. If a
+  call is refused, stop using Firecrawl. Name the pages that are still unread in "Open questions".
 - **Reddit is a weak source.** Use a Reddit thread for what users experience and think. A fact whose only
   source is Reddit is worded as a report ("users report ..."), marked low confidence and kept out of the
   Summary. Cite the thread URL itself, and start its `sources.md` note with `Weak (Reddit thread)`.
