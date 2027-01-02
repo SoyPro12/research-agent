@@ -60,7 +60,8 @@ have no shell, because they read untrusted pages. Get a video when the user name
 lists it under Gaps as `video: <URL> - <what it may answer>` and no page you have answers that. At most 3 per run.
 - Take only the 11-character video id from the URL (`A-Z a-z 0-9 _ -`); skip the video if there is none. Never paste a
   URL from a researcher or a page into a command: the shell would run anything hidden in it.
-- Run `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/get-subtitles.ps1 -Url 'https://www.youtube.com/watch?v=<id>' -OutDir '<dir>'`
+- With the Bash tool (the PowerShell tool refuses it in unattended runs), run
+  `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/get-subtitles.ps1 -Url 'https://www.youtube.com/watch?v=<id>' -OutDir '<dir>'`
   with the session's scratchpad as `<dir>` (leave `-OutDir` out if there is none). It saves subtitles only, as text
   with timestamps. Never run `yt-dlp` yourself, never use cookies or a login, and never copy the file into the repository.
 - `OK`: give the path to one researcher as `Transcript: <path> (<video URL>)`, in the step 3 prompt when you know

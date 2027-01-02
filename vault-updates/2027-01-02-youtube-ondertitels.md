@@ -11,6 +11,7 @@ bijgewerkt: 2027-01-02
 
 - 2027-01-02: PR 36 (Firecrawl, engine v2.2.0) is gemerged. Jonas controleerde in de desktop-app dat de `researcher` daar beide Firecrawl-tools krijgt, onder zijn connector-ID. De `verifier` heeft dezelfde namen in zijn bestand, maar is daar niet apart getest.
 - 2027-01-02: ronde 2 gestart: engine v2.3.0 op branch `claude/project-thread-gswfdd`. Het nieuwe script `scripts/get-subtitles.ps1` haalt met yt-dlp de ondertitels van één YouTube-video op en bewaart ze als tekst met tijden. Een video zonder ondertitels geeft een duidelijke melding en stopt de run niet.
+- 2027-01-02: yt-dlp 2026.12.12 staat op de laptop (`uv tool install "yt-dlp[default]"`, na Jonas' akkoord). De test daar vond drie fouten die in de cloud niet te zien waren: bij een video met nagesynchroniseerde audio kwam de Arabische versie terug, een niet-bestaande video gold als mislukt, en een onbeheerde run mocht het commando alleen via de Bash-tool uitvoeren. Alle drie zijn aangepast.
 
 ## Voor Beslissingen.md
 
@@ -25,5 +26,4 @@ bijgewerkt: 2027-01-02
 
 ## Voor de hub (open punten)
 
-- yt-dlp moet nog op de laptop komen: `uv tool install "yt-dlp[default]"`.
 - In de cloud werkt dit niet: YouTube is daar geblokkeerd.

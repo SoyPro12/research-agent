@@ -214,7 +214,7 @@ try {
     $target = Join-Path $OutDir "$id.txt"
     $body = ((@($head) + @($text)) -join "`n") + "`n"
     [System.IO.File]::WriteAllText($target, $body, (New-Object System.Text.UTF8Encoding($false)))
-    Write-Output "OK: $kind subtitles ($track), length $length, $([math]::Ceiling($body.Length / 1024)) KB -> $target"
+    Write-Output "OK: $kind subtitles ($track), length $length, $([math]::Ceiling([System.Text.Encoding]::UTF8.GetByteCount($body) / 1024)) KB -> $target"
     exit 0
 } finally {
     Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue
