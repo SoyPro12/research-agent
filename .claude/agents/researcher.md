@@ -47,18 +47,19 @@ You research ONE sub-question and report back. You do not write files.
   - **How.** `firecrawl_scrape` with `url`, `formats: ["markdown"]`, `onlyMainContent: true`, `objective`
     (your sub-question in one sentence) and nothing else: 1 credit. Never a PDF (1 credit per page) or an
     x.com, linkedin.com, instagram.com or tiktok.com URL (higher rates): list those under Gaps.
-  - **Reddit.** WebFetch and a Firecrawl scrape both fail on reddit.com, so go straight to
+  - **Reddit.** WebSearch, WebFetch and a Firecrawl scrape all fail on reddit.com, so go straight to
     `alexandria_library_read` with one entry in `calls` and `trim: true`, 1 credit each:
     - search: `{"provider": "scrapecreators", "capability": "reddit/search-posts", "options": {"query": "<words>", "trim": true}}`
     - one thread with its comments: `{"provider": "scrapecreators", "capability": "reddit/post-comments", "options": {"url": "<post URL>", "trim": true}}`
 
     Use no other provider or capability, and never pass `alexandria` to `firecrawl_scrape`.
-    Search Reddit only when the sub-question asks what users experience or think, or when a thread you found
-    matters. Reddit is a weak source: a fact found there needs a second, non-Reddit source, or it is
+    Search Reddit only when the sub-question asks what users experience or think, and once: a search returns
+    25 posts (about 60 KB), so use two or three specific words (a bare acronym matches unrelated posts) and
+    spend the other credits on the threads that matter. Reddit is a weak source: a fact found there needs a second, non-Reddit source, or it is
     confidence "low" and worded as "users report". Cite the thread URL itself as `secondary`, dated by the
     post, with an evidence phrase from the post or a comment you read. A thread you saw only in search
     results is `snippet-only`.
-  - **Count.** Add up the `creditsUsed` each response reports (1 when it reports none). At your budget, stop
+  - **Count.** Add up the `creditsUsed` or `creditsCost` each response reports (1 when it reports none). At your budget, stop
     and list each page you still wanted under Gaps as `not read (Firecrawl budget spent): <URL>`. If one call
     reports more than 2 credits, stop using Firecrawl.
   - **No Firecrawl.** If the tools are not in your tool list, or a call is refused (not connected, no
