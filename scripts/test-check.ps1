@@ -305,6 +305,8 @@ $subsCases = @(
     @{ Name = 'uploaded beat automatic';          Mode = 'both';   Url = $zoo; Expect = 0; Want = 'OK: uploaded subtitles (en)';
        File = @('Subtitles: uploaded (en)', '[00:01] yes yes'); NotFile = @('speech recognition') },
     @{ Name = 'spoken language beats translation'; Mode = 'foreign'; Url = $zoo; Expect = 0; Want = 'OK: automatic subtitles (nl-orig)'; File = @(); NotFile = @() },
+    @{ Name = 'dubbed video: the original audio'; Mode = 'dubbed'; Url = $zoo; Expect = 0; Want = 'OK: automatic subtitles (en-orig)'; File = @(); NotFile = @() },
+    @{ Name = 'video that does not exist';        Mode = 'gone';   Url = $zoo; Expect = 0; Want = "UNAVAILABLE: ${zoo}: [youtube] This video is unavailable" },
     @{ Name = 'rebuilds the URL from the id';     Mode = 'auto';   Url = 'https://youtu.be/jNQXAC9IVRw?t=5&list=PL1'; Expect = 0; Want = 'OK:'; File = @("Video: $zoo`n"); NotFile = @() },
     @{ Name = 'no subtitles is not an error';     Mode = 'none';   Url = $zoo; Expect = 0; Want = 'NO SUBTITLES:' },
     @{ Name = 'bot check is not "no subtitles"';  Mode = 'bot';    Url = $zoo; Expect = 3; Want = "FAILED: ${zoo}: [youtube] Sign in to confirm you're not a bot."; Not = 'cookies' },
@@ -332,16 +334,24 @@ class Stub {
             Console.Error.WriteLine("WARNING: [youtube] " + why + " Use --cookies-from-browser or --cookies for the authentication.");
             Console.Error.WriteLine("WARNING: No video formats found!");
         }
+        if (mode == "gone") { Console.Error.WriteLine("WARNING: [youtube] This video is unavailable"); Console.Error.WriteLine("WARNING: No video formats found!"); }
         if (mode == "pot") { Console.Error.WriteLine("[debug] [youtube] jNQXAC9IVRw: Some web client subtitles require a PO Token which was not provided."); }
         if (mode == "hang") { System.Threading.Thread.Sleep(20000); return 0; }
         if (Array.IndexOf(a, "--print") >= 0) {
-            if (mode == "bot" || mode == "private" || mode == "pot" || mode == "other") {
+            if (mode == "bot" || mode == "private" || mode == "gone" || mode == "pot" || mode == "other") {
                 Console.WriteLine("META {\"id\": \"jNQXAC9IVRw\", \"title\": \"youtube video #jNQXAC9IVRw\"}");
                 Console.WriteLine("MANUAL " + (mode == "other" ? "fr, de" : "NA"));
                 Console.WriteLine("AUTO NA");
                 return 0;
             }
             string lang = mode == "foreign" ? "nl" : "en";
+            if (mode == "dubbed") {
+                string first = Array.IndexOf(a, "bestaudio/best") >= 0 ? "en-US" : "ar";
+                Console.WriteLine("META {\"id\": \"jNQXAC9IVRw\", \"title\": \"Dubbed\", \"language\": \"" + first + "\"}");
+                Console.WriteLine("MANUAL NA");
+                Console.WriteLine("AUTO ar-orig, nl-NL-orig, en-orig, ar, en");
+                return 0;
+            }
             Console.WriteLine("META {\"id\": \"jNQXAC9IVRw\", \"title\": \"Me \\\"at\\\" the zoo \\u00fc\", \"channel\": \"jawed\", \"upload_date\": \"20050424\", \"duration\": 19, \"language\": \"" + lang + "\"}");
             Console.WriteLine("MANUAL " + (mode == "both" ? "de, en, live_chat" : mode == "foreign" ? "en" : "NA"));
             Console.WriteLine("AUTO " + (mode == "none" ? "NA" : "ar, " + lang + "-orig, " + lang));

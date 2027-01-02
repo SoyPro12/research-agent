@@ -89,7 +89,7 @@ function Get-Reason($run) {
 # Reports a video yt-dlp could not open and ends the script. 'try again later' is YouTube's rate limit, not a dead video.
 function Exit-Unreadable($run) {
     $reason = Get-Reason $run
-    $gone = 'private video|video unavailable|has been removed|no longer available|been terminated|members-only|members on level|confirm your age|live event will begin|premieres in'
+    $gone = 'private video|video (is )?unavailable|has been removed|no longer available|been terminated|members-only|members on level|confirm your age|live event will begin|premieres in'
     if ($reason -match $gone -and $reason -notmatch 'try again later') { Write-Output "UNAVAILABLE: ${videoUrl}: $reason"; exit 0 }
     Write-Output "FAILED: ${videoUrl}: $reason"
     exit 3
@@ -155,8 +155,9 @@ $work = Join-Path ([System.IO.Path]::GetTempPath()) ('ra-subs-' + [guid]::NewGui
 New-Item -ItemType Directory -Force $work | Out-Null
 try {
     # 1. What is there? The JSON is ASCII (yt-dlp escapes the rest), so the console code page does not matter.
-    # -v, because yt-dlp mentions subtitles it drops for want of a PO token only there.
-    $list = Invoke-YtDlp @('-v', '--print', 'META %(.{id,title,channel,upload_date,duration,language})j',
+    # -v, because yt-dlp mentions subtitles it drops for want of a PO token only there. -f and -S make 'language'
+    # that of the original audio: a dubbed video has one audio track, and one '-orig' caption track, per language.
+    $list = Invoke-YtDlp @('-v', '-f', 'bestaudio/best', '-S', 'lang', '--print', 'META %(.{id,title,channel,upload_date,duration,language})j',
         '--print', 'MANUAL %(subtitles)l', '--print', 'AUTO %(automatic_captions)l') $work
     $metaLine = [regex]::Match($list.Out, '(?m)^META (\{.*\})\r?$')
     if ($list.Code -ne 0 -or -not $metaLine.Success) { Exit-Unreadable $list }
@@ -170,15 +171,15 @@ try {
         exit 0
     }
 
-    # 2. Pick one track. '<lang>-orig' is YouTube's own mark for the spoken language.
-    $orig = @($autoTracks | Where-Object { $_ -match '-orig$' }) | Select-Object -First 1
+    # 2. Pick one track. '<lang>-orig' is speech recognition of an audio track, not a translation of its text.
+    $origs = @($autoTracks | Where-Object { $_ -match '-orig$' } | ForEach-Object { $_ -replace '-orig$', '' })
     $spoken = "$($meta.language)"
-    if (-not $spoken -and $orig) { $spoken = $orig -replace '-orig$', '' }
+    if (-not $spoken -and $origs.Count -eq 1) { $spoken = $origs[0] }
     $isAuto = $false
     $track = Find-Track $manual $spoken
     if (-not $track) {
-        $track = $orig
-        if (-not $track) { $track = Find-Track $autoTracks $spoken }
+        $track = Find-Track $origs $spoken
+        if ($track) { $track = "$track-orig" } else { $track = Find-Track $autoTracks $spoken }
         $isAuto = [bool]$track
     }
     if (-not $track -and $manual.Count) {
