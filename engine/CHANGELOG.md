@@ -3,6 +3,15 @@
 Newest first. Every engine change bumps `VERSION` and adds an entry here.
 Versioning: MAJOR = new workflow or report format, MINOR = new step or rule, PATCH = wording fix.
 
+## v2.3.0 - 2027-01-02
+- Subtitles of YouTube videos as a source. New `scripts/get-subtitles.ps1 -Url <video>` uses yt-dlp to save the subtitles of one video as text, one line per ~30 seconds with its time, under a header that says whether they were uploaded or automatic. It fetches subtitles only: no video or audio, no cookies or login, no yt-dlp config or plugins. It accepts only YouTube video URLs, and refuses an output folder inside this public repository. It prefers the spoken language over a translation, and uploaded subtitles over automatic ones.
+- A video without subtitles prints `NO SUBTITLES` and exits 0, so a run goes on. yt-dlp missing or failing prints `MISSING` or `FAILED`.
+- Research skill: only the lead runs the script, at most 3 videos per run; `researcher` and `verifier` get the path of the text file and open it with Read. They still have no shell. Researchers name useful videos under Gaps. When yt-dlp is missing or fails, a researcher may make one Firecrawl transcript call (5 credits, inside the 30 per run).
+- Claims cite the video URL with the time in the text. Names and numbers that rest only on automatic subtitles are marked low confidence and stay out of the Summary.
+- `scripts/source-keys.ps1`: every URL form of one video (watch, youtu.be, shorts, live, embed, with or without a time) is the same source for `check.ps1` and `match-sources.ps1`.
+- Why: the engine could not read what is said in a video. Request of 2027-01-01. Neither the benchmark nor the holdout topic cites a YouTube link (counted 2027-01-01), so those runs can only show that nothing got worse; the change is judged on the two test videos below.
+- `test-check.ps1`: 12 new cases, 11 of them with a stand-in yt-dlp, so they need no network.
+
 ## v2.2.0 - 2027-01-01
 - Firecrawl as a paid fallback for pages WebFetch can't read. `researcher` and `verifier` get two Firecrawl tools: `firecrawl_scrape` (one page) and `alexandria_library_read` (Firecrawl's data library). Each is listed under the three names a session can give it: `mcp__Firecrawl__...` in a cloud session, `mcp__claude_ai_Firecrawl__...` in a terminal or headless session on the laptop, and `mcp__<connector id>__...` in the desktop app. A name that does not exist in a session is skipped.
 - WebFetch stays first. An agent scrapes a page after one failed or empty WebFetch of a page that matters, once per URL, with markdown only (1 credit). PDFs (1 credit per page) and the sites Firecrawl bills at a higher rate are left for Gaps. Reddit goes straight to the data library (`scrapecreators`: `reddit/search-posts` and `reddit/post-comments`, always with `trim: true`), because WebFetch can't read reddit.com and a Firecrawl scrape of it is refused. No other provider or capability is allowed.
