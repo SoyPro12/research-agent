@@ -11,12 +11,13 @@ bijgewerkt: 2027-01-01
 
 - 2027-01-01: ronde 1 van twee op vraag van Jonas (via het Skills-project): engine v2.2.0 op branch `claude/project-thread-gswfdd`, in een draft-PR. `researcher` en `verifier` krijgen twee Firecrawl-tools (`firecrawl_scrape` en `alexandria_library_read`). WebFetch blijft eerst; Firecrawl komt pas na een mislukte of lege WebFetch van een pagina die ertoe doet. Reddit gaat rechtstreeks naar de databibliotheek en telt als zwakke bron.
 - Getest in de cloud: zonder Firecrawl werken een researcher en een verifier hun taak af en melden ze de ongelezen pagina's. Een Firecrawl-scrape van de UAF-FAQ van Epic (een JavaScript-pagina) gaf de volledige tekst voor 1 credit.
-- Nog te doen op de laptop: de Reddit-test en de JavaScript-test via de agents zelf, en de benchmark- en holdout-run. Een cloud-sessie laadt de gewijzigde agents niet opnieuw, dus die tests kunnen daar niet.
+- Getest op de laptop (2027-01-02, 6 credits): een researcher haalde twee Reddit-threads met reacties op, de verifier controleerde een bewering tegen dezelfde thread, en de UAF-FAQ van Epic werd gelezen na een lege WebFetch. Een onbeheerde sessie (`claude -p`) ziet Firecrawl onder de naam `mcp__claude_ai_Firecrawl__...`; een sessie in de desktop-app gebruikt een andere naam.
+- Nog te doen op de laptop: de benchmark- en holdout-run. Een cloud-sessie laadt de gewijzigde agents niet opnieuw, dus die runs kunnen daar niet.
 
 ## Voor Beslissingen.md
 
-- 2027-01-01, Jonas: Firecrawl mag in de engine als vangnet, met hoogstens 30 credits per onderzoeksrun. Saldo op die dag: 1000 credits, vernieuwd op 9 januari. Daarmee vervalt zijn eerdere nee tegen Firecrawl als project-MCP voor dit gebruik; de tools komen via zijn claude.ai-koppeling, niet via `.mcp.json`.
-- 2027-01-01, Jonas: Agent-Reach komt er niet in. Zonder login werkten zoeken en lezen op Reddit niet, en met login gebruikt het standaard een gesloten browser. Het pakket `agent-reach` op PyPI nooit installeren.
+- 2027-01-01: het verzoek (opgesteld in het Skills-project) vraagt Firecrawl in de engine als vangnet, met hoogstens 30 credits per onderzoeksrun. Jonas gaf die dag zijn saldo door: 1000 credits, vernieuwd op 9 januari. Zijn eigen akkoord voor het verbruik bij de benchmark- en holdout-run is op 2027-01-02 in de thread gevraagd en staat nog open. De tools komen via zijn claude.ai-koppeling, niet via `.mcp.json`.
+- 2027-01-01, uit het verzoek: Agent-Reach komt er niet in. Zonder login werkten zoeken en lezen op Reddit niet, en met login gebruikt het standaard een gesloten browser. Het pakket `agent-reach` op PyPI nooit installeren.
 
 ## Voor Architectuur.md
 
