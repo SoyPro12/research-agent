@@ -78,13 +78,48 @@
 - [76] Go solutions: CLIs - go.dev - 2019-10-04 - https://go.dev/solutions/clis - read - Go team's stated CLI strengths and examples; old, background only.
 - [77] JetBrains 2026: Python Tops JavaScript, Rust Leads Plans - TechRepublic - 2026-11-19 - https://www.techrepublic.com/article/news-jetbrains-2026-python-javascript-rust-survey/ - read - Adoption intent (Rust 10%, Go 8%); secondary report of a survey.
 - [78] clap CHANGELOG - GitHub (clap-rs) - 2026-11-24 - https://github.com/clap-rs/clap/blob/master/CHANGELOG.md - read (first 100k characters) - 4.6.x line, clap 5 behind unstable-v5.
-- [79] GoReleaser blog - GoReleaser - 2026-11-04 - https://www.goreleaser.com/blog - read - 2026 release cadence, v2.17 msix, v2.20 SSH key disclosure fix.
+- [79] GoReleaser blog - GoReleaser - 2026-12-29 - https://www.goreleaser.com/blog - read - 2026 release cadence, v2.17 msix, v2.20 SSH key disclosure fix.
 - [80] dist releases - GitHub (axodotdev) - 2026-11-01 - https://github.com/axodotdev/cargo-dist/releases - read - 0.33.0 Windows signing via Artifact Signing, x86_64 only.
 - [81] Code signing certificates - DigiCert docs - undated - https://docs.digicert.com/en/certcentral/get-started/certificate-types-and-benefits-in-certcentral/specialized-certificate-types/code-signing-certificates.html - read - 459-day cap from 2026-02-24; EV reputation claim (vendor).
 - [82] SmartScreen Reputation Reset Following EV Certificate Renewal - Microsoft Q&A - undated - https://learn.microsoft.com/en-us/answers/questions/5900208/smartscreen-reputation-reset-following-ev-certific - snippet-only - User report; low confidence.
-- [83] cobra releases - GitHub (spf13) - undated - https://github.com/spf13/cobra/releases - read - v1.10.2 YAML dependency move; no year on page.
-- [84] urfave/cli releases - GitHub - undated - https://github.com/urfave/cli/releases - read - v3.14.0 latest; no year on page.
+- [83] cobra releases - GitHub (spf13) - undated - https://github.com/spf13/cobra/releases - read - v1.10.2 YAML dependency move; still the latest on 2027-01-02; no year on page.
+- [84] urfave/cli releases - GitHub - 2026-12-27 - https://github.com/urfave/cli/releases - read - v3.17.1 latest; dates from the Atom feed of the same page.
 - [85] Issue 487: Defender flags apm.exe - GitHub (microsoft/apm) - 2026-03-30 (closed) - https://github.com/microsoft/apm/issues/487 - read - PyInstaller CLI hit by Bearfoos ML detection; fix removed UPX, added metadata.
 - [86] CGO limitations - GoReleaser docs - undated - https://goreleaser.com/limitations/cgo/ - read - cgo cross-compiling does not work out of the box.
+- [87] Release History - The Go Project - 2026-12-08 (latest entry) - https://go.dev/doc/devel/release - read - Primary; Go 1.27.0 on 2026-08-19, 1.27.5 and 1.26.12 on 2026-12-08, no 1.28 release candidate listed.
+- [88] Go 1.27 Release Notes - The Go Project - 2026-08 - https://go.dev/doc/go1.27 - read - Primary; encoding/json on v2, cheaper small allocations, macOS 13 minimum.
+- [89] Go 1.28 Release Notes (draft) - The Go Project - undated (draft) - https://go.dev/doc/go1.28 - read - Primary but a draft; builds typically about 20% faster.
+- [90] cli-lang-bench - ngs (GitHub) - undated (Rust 1.98.1, Go 1.26.4) - https://github.com/ngs/cli-lang-bench - read (README) - Same small CLI in both languages with identical output; one Apple M4 Max, hand-written argument parsing, self-published.
+- [91] Port the application to Rust (PR 39) - GitHub (kawana77b/bookmark) - 2026-12-22 - https://github.com/kawana77b/bookmark/pull/39 - read - Primary; Go to Rust binary size; libraries changed too, build flags not stated.
+- [92] Go vs Rust baseline (PR 66) - GitHub (thoitiettxl-cyber/castctl) - 2026-11-05 - https://github.com/thoitiettxl-cyber/castctl/pull/66 - read - Primary; partial port, the author says to re-measure.
+- [93] Rust vs Go in 2026: Why the Rewrites Happen, and What I Measured - caverav - 2026-12-19 - https://caverav.cl/posts/rust-vs-go-2026/ - read (WebFetch, then the raw text via Firecrawl) - One author's own measurements with method and caveats stated; startup, regex, JSON, builds, cross-compiling, agents.
+- [94] argparse-rosetta-rs - rosetta-rs (GitHub) - undated (rustc 1.94.0) - https://github.com/rosetta-rs/argparse-rosetta-rs - read - Primary; size each Rust argument parser adds; release profile not stated.
+- [95] Issue 2015: text/template and dead code elimination - GitHub (spf13/cobra) - 2025-01-27 (closed) - https://github.com/spf13/cobra/issues/2015 - read - Primary; why cobra binaries grew, fixed through PR 1956.
+- [96] Rewrite the CLI in Rust (PR 8) - GitHub (listenbox/cli) - 2026-09-24 - https://github.com/listenbox/cli/pull/8 - read - Primary; Go-to-Rust rewrite that measured slower on a short fixture.
+- [97] The vibest CLI in Go instead of Rust (PR 881) - GitHub (vibest-dev) - 2026-12-08 - https://github.com/vibest-dev/vibest/pull/881 - read - Primary; Rust-to-Go port with size, startup and memory; no reason in the text read.
+- [98] Rewrite CLI in Go and remove the Rust toolchain (PR 12) - GitHub (alswl/mind-forge) - 2026-11-18 - https://github.com/alswl/mind-forge/pull/12 - read - Primary; Rust-to-Go port, cold build medians; no reason stated.
+- [99] Retire the Rust CLI crates (PR 7817) - GitHub (tmt-ninja/tmt) - 2026-12-15 - https://github.com/tmt-ninja/tmt/pull/7817 - read - Primary; step in a Go rewrite experiment with AI agents.
+- [100] Replace the Go CLI with Rust (PR 31) - GitHub (interloom/cli) - 2026-12-17 - https://github.com/interloom/cli/pull/31 - read (via Firecrawl) - Primary; 22.99 MB to 4.45 MB, terminal UI dropped.
+- [101] Migrating the GitHub Copilot runtime to Rust, using Copilot - GitHub Blog - 2026-09-16 - https://blog.github.com/ai-and-ml/generative-ai/migrating-the-github-copilot-runtime-to-rust-using-copilot/ - read (first 100,000 of 118,372 characters) - Primary; stated reasons for Rust; benchmark tables not read.
+- [102] Announcing TypeScript 7.0 - Microsoft DevBlogs - 2026-07-08 - https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/ - read - Primary; stable Go port, 8-12x faster full builds (vendor's figures).
+- [103] The State of Go in 2026 - JetBrains GoLand Blog - 2026-11-10 - https://blog.jetbrains.com/go/2026/11/10/state-of-golang-2026/ - read (via Firecrawl) - Primary survey; 49% build CLI utilities and small tools (base 1,529).
+- [104] The State of Rust Developer Ecosystem in 2026 - JetBrains RustRover Blog - 2026-12-17 - https://blog.jetbrains.com/rust/2026/12/17/state-of-rust-2026/ - read (via Firecrawl) - Primary survey; 47% build command-line tools (base 978).
+- [105] 2026 Developer Survey: languages - Stack Overflow - 2026 - https://survey.stackoverflow.co/2026/technology/data/languages - read - Primary; general use, Rust 18.0%, Go 16.5%; no CLI split.
+- [106] Go vs Rust in the age of AI - Reddit r/golang - 2026-12-31 - https://www.reddit.com/r/golang/comments/1yy2yfr/go_vs_rust_in_the_age_of_ai_is_ease_of_writing/ - read (via Firecrawl, part of the comments) - Weak (Reddit thread); user opinions on build time and review.
+- [107] Rust Release Notes - Rust project - 2026-12-24 - https://doc.rust-lang.org/stable/releases.html - read (first 100k characters, 1.99.0 to 1.101.0) - Primary; recent Cargo and target changes.
+- [108] Base model Mac Mini M4 is a great coding machine - geirsson.com - 2024-11-19 - https://geirsson.com/mac-mini - read - One blogger's ripgrep build times on macOS, Windows and WSL.
+- [109] ai-coding-lang-bench - mame (GitHub) - 2026-03 - https://github.com/mame/ai-coding-lang-bench - read - Primary; mini-git task with Claude Opus 4.6, 20 trials per language; small task, large spread.
+- [110] Did you ever regret doing a project in Rust? - Reddit r/ExperiencedDevs - 2026-07-26 - https://www.reddit.com/r/ExperiencedDevs/comments/1v7d0b7/did_you_ever_regret_doing_a_project_in_rust/ - read (via Firecrawl, first page of comments) - Weak (Reddit thread); compile-time complaints, not about CLIs specifically.
+- [111] An update on rust-coreutils - Ubuntu Discourse (Canonical) - 2026-04-22 - https://discourse.ubuntu.com/t/an-update-on-rust-coreutils/80773 - read - Primary; 113 audit issues, cp/mv/rm kept on GNU in 26.04.
+- [112] USN-9800-1: uutils coreutils vulnerabilities - Ubuntu - 2026-12-14 - https://ubuntu.com/security/notices/USN-9800-1 - read - Primary; two id bugs.
+- [113] USN-9731-1: sudo-rs vulnerability - Ubuntu - 2026-12-08 - https://ubuntu.com/security/notices/USN-9731-1 - read - Primary; file existence leak in su --shell.
+- [114] RUSTSEC-2026-0684: warm-cache - RustSec - 2026-12-16 - https://rustsec.org/advisories/RUSTSEC-2026-0684.html - read - Primary; malicious crate removed.
+- [115] RUSTSEC-2026-0695: issuer-node - RustSec - 2026-12-20 - https://rustsec.org/advisories/RUSTSEC-2026-0695.html - read - Primary; build-time data theft attempt, no evidence of use.
+- [116] Go modules: malicious packages published on 2026-12-17 - Fencer Intel - 2026-12-17 - https://intel.fencer.dev/malware/i/go-modules-malware-2026-12-17 - read - Secondary aggregator; original advisories not opened.
+- [117] golangci-lint runs out of memory on the hosted runner (issue 5741) - GitHub (krakenhavoc/cmd_and_ctrl) - 2026-11-12 - https://github.com/krakenhavoc/cmd_and_ctrl/issues/5741 - read - Primary; one project's CI, GOMEMLIMIT effect.
+- [118] Go FAQ: virus scanners - The Go Project - undated - https://go.dev/doc/faq#virus - read - Primary; false positives on Go binaries are common.
+- [119] ProgramBench: Can Language Models Rebuild Programs From Scratch? - arXiv - 2026-05 - https://arxiv.org/abs/2605.03546 - snippet-only - Near-equal pass rates for Rust and Go. Low confidence.
+- [120] Drop template execution so the linker can prune methods (PR 1224) - GitHub (SamSaffron/term-llm) - undated - https://github.com/SamSaffron/term-llm/pull/1224 - snippet-only - 82.2 to 64.3 MB. Low confidence.
+- [121] Ubuntu 26.10 Rust Coreutils Tested - FOSS Linux - undated - https://www.fosslinux.com/162746/ubuntu-26-10-rust-coreutils-gnu-back.htm - snippet-only - cp, mv and rm moved to uutils in 26.10. Low confidence.
 
-Access: 74 read, 12 snippet-only.
+Access: 106 read, 15 snippet-only.

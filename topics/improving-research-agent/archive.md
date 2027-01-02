@@ -597,3 +597,27 @@ The last run was the same day (2026-11-26, engine v1.18.0). This run used engine
 - **New:** token cost of the researchers' reading (section 1) [362]-[365]; deterministic quote checks and citation-error rates (section 2) [366][367]; vendor A/B tooling and noise floors (section 3) [3][368]; the WebFetch prompt bypass on docs domains and missing subagent token reporting (section 4) [369]-[371][16]; a done backlog item for v1.19.0 and two open questions.
 - **Revised:** Summary bullet 6 adds section-selective fetching and delegator-vs-executor capacity [363][364].
 - **Settled:** none.
+
+## Archived 2027-01-02 (engine v2.2.0)
+Wording of the v2.0.0 report that this run replaced.
+
+- **Judge "is the new engine better?" with a paired A/B, and treat per-run counts as alarms, not scores.** The 11/11 checklist is saturated [80][82], and pairwise comparison is the recommended system-level measure [108][109]. Run each pair in both orders and count a win only if the same version wins both times [151]. With a two-sided exact sign test, 5 topics can never give a significant result and 10 topics need 9 wins (my arithmetic), and single runs are noisy (normalized total variance 0.76 for findings across 10 runs per query) [314].
+- **Keep the orchestrator strong and spend effort on filtering, not maximum reasoning.** Medium reasoning plus reranking beat high reasoning alone at about half the tokens [155]; an agent that fetched only selected sections used 20.7-50.6% fewer tokens and was more accurate [363]; and a stronger delegator added about 11 points against about 2.6 for a stronger executor [364]. More subagents is not the lever [41][42].
+- Hooks: Stop and SubagentStop block with exit code 2; check `stop_hook_active` to avoid loops; consecutive Stop blocks are capped at 8 (`CLAUDE_CODE_STOP_HOOK_BLOCK_CAP`) [16]. A hook that exits 2 with a "No such file" error is treated as non-blocking, so a missing checker script fails open unless the hook checks for it [16]. Stop input carries `session_id`, `background_tasks` and `session_crons`, which can tell a finished session from one paused while researchers run [16].
+- Agent and skill reload: the docs say edits are picked up within seconds [12][17], but this engine's v1.6.0 test and issue #75432 say agent-file edits were not used mid-session [118]. Keep the "Read the agent file first" workaround.
+- Subagent settings: `maxTurns` returns output marked partial (v2.1.246+), `effort` and `model` set cost, and unknown frontmatter fields are silently ignored [12]. Reports handed back through `SubagentHandback` are visible to PreToolUse and PostToolUse hooks on that tool, and denying the handback sends the subagent back up to three times [16].
+- Headless limits: `.claude` is a protected path, so unattended `claude -p` rounds cannot edit the engine's skill or agent files [272]; `-p` denies anything that needs approval unless an allow rule approves it [273]; and `--bare` skips hooks and subagents [273].
+- WebFetch reads the first 100,000 characters per window and caches pages for 15 minutes [44]. Per-subagent token reporting is still missing: the requests were closed as not planned [121][252][370].
+Backlog as ranked in the v2.0.0 report:
+
+1. **Apply verifier verdicts narrowly (tiny).** In SKILL.md step 5, change only the sentence a verdict names plus any sentence repeating the same fact, then diff against the pre-verify draft and undo anything else [142][173][175][178].
+2. **Quote-match pre-check plus URL liveness.** A separate `scripts/check-urls.ps1` with `-UseBasicParsing`, a timeout, UTF-8 decoding, normalization on both sides and a digits-and-negation guard; results ok / dead / unverifiable; unmatched or unverifiable claims go to the verifier [87][113][132][133][135][261].
+3. **A/B judge for engine versions.** Both orders per pair, wins only when both agree, an A/A noise floor first, more benchmark topics, and the holdout kept apart [151][200][254][300][316][351].
+4. **Hook polish (small).** Write the session id into the run marker and ignore other sessions' markers, and exit 0 while `background_tasks` is not empty [16].
+5. **Delegation template and status checks.** A fixed brief, a `status:` line in researcher output, fewer researchers for narrow topics, `maxTurns`, and a re-run of any researcher with 0 tool uses; in unattended rounds, guard against stopped background researchers [1][12][69][250][265][308][344][354].
+6. **Researcher output format check** through a PostToolUse or deny hook on `SubagentHandback`, giving up after 2 retries [16][131].
+7. **Model experiment:** Sonnet vs Opus researchers and a cheaper verifier, judged with the A/B protocol [74][155][158].
+- **Does multi-agent help?** Anthropic reports a 90.2% gain on breadth research [1], while its October 2026 article says a single agent with skills often matches subagent designs [93] and critics find no gain at equal budget [22][78]. Both camps endorse read-only helpers with a single writer [15][20]. For breadth web research I still trust the 2025 result, with the caveat that its gain includes extra token spend [1].
+- No measured A/A noise floor or sample size for pairwise judging of long research reports [314][315].
+- No controlled Haiku vs Sonnet vs Opus comparison on web research for the 5.x models [158].
+- Whether a `SubagentHandback` deny hook, or a Stop hook that exits while `background_tasks` is not empty, works in this engine's runs is untested [16].
