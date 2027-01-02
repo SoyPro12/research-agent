@@ -7,6 +7,7 @@
   arXiv mirrors huggingface.co/papers/<id> and alphaxiv.org/abs|overview/<id>,
   'DOI <doi, lowercase>' for doi.org links, otherwise 'URL <host/path, lowercase>' without
   scheme, 'www.', trailing '/' and a trailing '.md' (docs sites serve page.md = page).
+  A YouTube video is 'YouTube <id>' for every URL form (watch, youtu.be, shorts, live, embed, with or without &t=).
   Before keying, a '#fragment' and tracking parameters (utm_*, gclid, fbclid) are dropped:
   they never name a different document. Other query parameters are kept.
   A URL key also drops one language segment among the first two path segments (/it/post = /post,
@@ -29,9 +30,21 @@ $HostAliases = [ordered]@{
 }
 $LocaleSegmentPattern ='(?i)^((en|de|fr|es|it|pt|nl|ja|ko|zh|ru|pl|sv|da|fi|nb|tr|cs|uk|ar|he|vi|th)([-_][a-z]{2,4})?|(id|no|hi)[-_][a-z]{2,4})$'
 
+# The 11-character video id in a YouTube URL (or a bare id), else ''. Also used by get-subtitles.ps1.
+function Get-YouTubeId([string]$url) {
+    $m = [regex]::Match($url, '(?i)^(?:https?://)?(?:(?:www|m|music)\.)?(?:youtube\.com/(?:watch/?\?(?:[^#\s]*&)?v=|shorts/|live/|embed/)|youtu\.be/)([a-z0-9_-]{11})(?:[?&#/]\S*)?$')
+    if (-not $m.Success) { $m = [regex]::Match($url, '^([A-Za-z0-9_][A-Za-z0-9_-]{10})$') }
+    if ($m.Success) { return $m.Groups[1].Value }
+    return ''
+}
+
 function Get-SourceKey([string]$url) {
     $url = $url.TrimEnd('.', ',', ';', '/', '`', '"', "'")
     $url = $url -replace '#.*$', ''
+    if ($url -match '(?i)^https?://') {
+        $video = Get-YouTubeId $url
+        if ($video) { return 'YouTube ' + $video }
+    }
     $q = $url.IndexOf('?')
     if ($q -ge 0) {
         $kept = @($url.Substring($q + 1) -split '&' | Where-Object { $_ -and ($_ -notmatch '(?i)^(utm_[^=]*|gclid|fbclid)(=|$)') })

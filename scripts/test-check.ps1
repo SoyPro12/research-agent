@@ -285,10 +285,92 @@ $matchCases = @(
        Input = "- G cn - https://developers.google.cn/search/docs/canon - read`n- I m - https://claudeissues.com/issue/67730-subagents-return-results - read`n";
        Want = @('[1] URL developers.google.com/search/docs/canon <- https://developers.google.cn/search/docs/canon',
                 '[2] URL github.com/anthropics/claude-code/issues/67730 <- https://claudeissues.com/issue/67730-subagents-return-results', 'matched 2 of 2 (0 new)') },
+    @{ Name = 'maps YouTube URL forms to [n]';      Expect = 0;
+       Sources = "- [1] V - https://www.youtube.com/watch?v=jNQXAC9IVRw - read`n";
+       Input = "- V t - https://www.youtube.com/watch?v=jNQXAC9IVRw&t=12s - read`n- V short - https://youtu.be/jNQXAC9IVRw?si=abc - read`n- W - https://www.youtube.com/shorts/QqNXf7DfSpA - read`n- C - https://www.youtube.com/@jawed - read`n";
+       Want = @('[1] YouTube jNQXAC9IVRw <-', 'new  YouTube QqNXf7DfSpA <-', 'new  URL youtube.com/@jawed <-', 'matched 1 of 3 (2 new)') },
     @{ Name = 'no sources.md: everything new';      Expect = 0; Sources = $null; Input = $matchInput;
        Want = @('new  arXiv 2506.11763 <-', 'matched 0 of 5 (5 new)') },
     @{ Name = 'missing input file fails';           Expect = 1; Sources = $matchSources; Input = $null; Want = @('ERROR') }
 )
+
+# Cases for get-subtitles.ps1, with a stand-in yt-dlp.exe on PATH (no network). Mode = what the stand-in
+# answers; Want = start of an output line; File / NotFile = text the saved file must / must not contain.
+$subs = Join-Path $PSScriptRoot 'get-subtitles.ps1'
+$zoo = 'https://www.youtube.com/watch?v=jNQXAC9IVRw'
+$subsCases = @(
+    @{ Name = 'automatic subtitles, no repeats';  Mode = 'auto';   Url = $zoo; Expect = 0; Want = 'OK: automatic subtitles (en-orig)';
+       File = @("Video: $zoo", 'Published: 2005-04-24', 'Length: 00:19', 'speech recognition', "[00:01] all right so here we are & the elephants`n", '[00:35] later');
+       NotFile = @('<c>', '-->', 'here we are all right') },
+    @{ Name = 'uploaded beat automatic';          Mode = 'both';   Url = $zoo; Expect = 0; Want = 'OK: uploaded subtitles (en)';
+       File = @('Subtitles: uploaded (en)', '[00:01] yes yes'); NotFile = @('speech recognition') },
+    @{ Name = 'spoken language beats translation'; Mode = 'foreign'; Url = $zoo; Expect = 0; Want = 'OK: automatic subtitles (nl-orig)'; File = @(); NotFile = @() },
+    @{ Name = 'dubbed video: the original audio'; Mode = 'dubbed'; Url = $zoo; Expect = 0; Want = 'OK: automatic subtitles (en-orig)'; File = @(); NotFile = @() },
+    @{ Name = 'video that does not exist';        Mode = 'gone';   Url = $zoo; Expect = 0; Want = "UNAVAILABLE: ${zoo}: [youtube] This video is unavailable" },
+    @{ Name = 'rebuilds the URL from the id';     Mode = 'auto';   Url = 'https://youtu.be/jNQXAC9IVRw?t=5&list=PL1'; Expect = 0; Want = 'OK:'; File = @("Video: $zoo`n"); NotFile = @() },
+    @{ Name = 'no subtitles is not an error';     Mode = 'none';   Url = $zoo; Expect = 0; Want = 'NO SUBTITLES:' },
+    @{ Name = 'bot check is not "no subtitles"';  Mode = 'bot';    Url = $zoo; Expect = 3; Want = "FAILED: ${zoo}: [youtube] Sign in to confirm you're not a bot."; Not = 'cookies' },
+    @{ Name = 'dropped subtitles are a failure';  Mode = 'pot';    Url = $zoo; Expect = 3; Want = "FAILED: ${zoo}: [youtube] jNQXAC9IVRw: Some web client subtitles" },
+    @{ Name = 'private video is unavailable';     Mode = 'private'; Url = $zoo; Expect = 0; Want = "UNAVAILABLE: ${zoo}: [youtube] Private video"; Not = 'cookies' },
+    @{ Name = 'network error fails clearly';      Mode = 'fail';   Url = $zoo; Expect = 3; Want = "FAILED: ${zoo}: [youtube] Unable to download webpage" },
+    @{ Name = 'subtitle download refused';        Mode = 'sub429'; Url = $zoo; Expect = 3; Want = "FAILED: ${zoo}: automatic subtitles (en-orig) not saved: Unable to download video subtitles" },
+    @{ Name = 'only another language, long video'; Mode = 'other'; Url = $zoo; Expect = 0; Want = 'OK: uploaded subtitles (fr)'; File = @('[1:02:03] oui'); NotFile = @() },
+    @{ Name = 'hanging yt-dlp is stopped';        Mode = 'hang';   Url = $zoo; Expect = 3; Want = "FAILED: ${zoo}: no answer"; Args = @('-TimeoutSeconds', '3') },
+    @{ Name = 'yt-dlp not installed';             Mode = 'absent'; Url = $zoo; Expect = 3; Want = 'MISSING: yt-dlp' },
+    @{ Name = 'other site refused';               Mode = 'auto';   Url = 'https://evil.example/watch?v=jNQXAC9IVRw'; Expect = 1; Want = 'ERROR: -Url'; NoCall = $true },
+    @{ Name = 'option as URL refused';            Mode = 'auto';   Url = 'https://youtu.be/--exec=calc'; Expect = 1; Want = 'ERROR: -Url'; NoCall = $true },
+    @{ Name = 'folder in the repository refused'; Mode = 'auto';   Url = $zoo; Expect = 1; Want = 'ERROR: -OutDir'; NoCall = $true;
+       OutDir = (Join-Path (Split-Path -Parent $PSScriptRoot) 'topics\subs') }
+)
+$ytStub = @'
+using System; using System.IO;
+class Stub {
+    static int Main(string[] a) {
+        string mode = Environment.GetEnvironmentVariable("STUB_MODE");
+        File.AppendAllText(Environment.GetEnvironmentVariable("STUB_LOG"), string.Join(" ", a) + "\n");
+        if (mode == "fail") { Console.Error.WriteLine("WARNING: x"); Console.Error.WriteLine("ERROR: [youtube] Unable to download webpage"); return 1; }
+        if (mode == "bot" || mode == "private") {
+            string why = mode == "bot" ? "Sign in to confirm you\u2019re not a bot." : "Private video. Sign in if you\u2019ve been granted access to this video.";
+            Console.Error.WriteLine("WARNING: [youtube] " + why + " Use --cookies-from-browser or --cookies for the authentication.");
+            Console.Error.WriteLine("WARNING: No video formats found!");
+        }
+        if (mode == "gone") { Console.Error.WriteLine("WARNING: [youtube] This video is unavailable"); Console.Error.WriteLine("WARNING: No video formats found!"); }
+        if (mode == "pot") { Console.Error.WriteLine("[debug] [youtube] jNQXAC9IVRw: Some web client subtitles require a PO Token which was not provided."); }
+        if (mode == "hang") { System.Threading.Thread.Sleep(20000); return 0; }
+        if (Array.IndexOf(a, "--print") >= 0) {
+            if (mode == "bot" || mode == "private" || mode == "gone" || mode == "pot" || mode == "other") {
+                Console.WriteLine("META {\"id\": \"jNQXAC9IVRw\", \"title\": \"youtube video #jNQXAC9IVRw\"}");
+                Console.WriteLine("MANUAL " + (mode == "other" ? "fr, de" : "NA"));
+                Console.WriteLine("AUTO NA");
+                return 0;
+            }
+            string lang = mode == "foreign" ? "nl" : "en";
+            if (mode == "dubbed") {
+                string first = Array.IndexOf(a, "bestaudio/best") >= 0 ? "en-US" : "ar";
+                Console.WriteLine("META {\"id\": \"jNQXAC9IVRw\", \"title\": \"Dubbed\", \"language\": \"" + first + "\"}");
+                Console.WriteLine("MANUAL NA");
+                Console.WriteLine("AUTO ar-orig, nl-NL-orig, en-orig, ar, en");
+                return 0;
+            }
+            Console.WriteLine("META {\"id\": \"jNQXAC9IVRw\", \"title\": \"Me \\\"at\\\" the zoo \\u00fc\", \"channel\": \"jawed\", \"upload_date\": \"20050424\", \"duration\": 19, \"language\": \"" + lang + "\"}");
+            Console.WriteLine("MANUAL " + (mode == "both" ? "de, en, live_chat" : mode == "foreign" ? "en" : "NA"));
+            Console.WriteLine("AUTO " + (mode == "none" ? "NA" : "ar, " + lang + "-orig, " + lang));
+            return 0;
+        }
+        string track = a[Array.IndexOf(a, "--sub-langs") + 1];
+        if (mode == "sub429") { Console.Error.WriteLine("ERROR: Unable to download video subtitles for 'en-orig': HTTP Error 429: Too Many Requests"); return 1; }
+        string head = "WEBVTT\nKind: captions\n\n";
+        string auto = head + "00:00:01.200 --> 00:00:03.000 align:start\n \nall<00:00:01.500><c> right</c>\n\n"
+            + "00:00:03.000 --> 00:00:03.010\nall right\n \n\n"
+            + "00:00:03.010 --> 00:00:05.000\nall right\nso here we are &amp; the elephants\n\n"
+            + "00:00:35.000 --> 00:00:36.000\nso here we are &amp; the elephants\nlater\n\n";
+        string uploaded = head + "1\n00:01.000 --> 00:02.000\nyes\n\n2\n00:02.000 --> 00:03.000\nyes\n";
+        if (mode == "other") { uploaded = head + "01:02:03.000 --> 01:02:04.000\noui\n"; }
+        File.WriteAllText("sub." + track + ".vtt", Array.IndexOf(a, "--write-auto-subs") >= 0 ? auto : uploaded);
+        return 0;
+    }
+}
+'@
 
 $failed = 0
 $i = 0
@@ -329,6 +411,53 @@ try {
             $out | ForEach-Object { Write-Output "        $_" }
         }
     }
+
+    $stubDir = Join-Path $base 'ytstub'
+    New-Item -ItemType Directory -Force $stubDir | Out-Null
+    Add-Type -TypeDefinition $ytStub -OutputAssembly (Join-Path $stubDir 'yt-dlp.exe') -OutputType ConsoleApplication
+    $oldPath = $env:PATH
+    foreach ($y in $subsCases) {
+        $i++
+        $outDir = Join-Path $base "case$i"
+        if ($y.OutDir) { $outDir = $y.OutDir }
+        $env:STUB_MODE = $y.Mode
+        $env:STUB_LOG = Join-Path $base "case$i.log"
+        $extra = @()
+        if ($y.Args) { $extra = $y.Args }
+        # Only Windows itself and the stand-in on PATH, so an installed yt-dlp is never used.
+        $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
+        if ($y.Mode -ne 'absent') { $env:PATH += ";$stubDir" }
+        $out = @(& powershell -NoProfile -ExecutionPolicy Bypass -File $subs -Url $y.Url -OutDir $outDir @extra)
+        $code = $LASTEXITCODE
+        $env:PATH = $oldPath
+        $why = @()
+        if ($code -ne $y.Expect) { $why += "expected exit $($y.Expect), got $code" }
+        if (-not ($out | Where-Object { "$_".StartsWith($y.Want) })) { $why += "no line starting with '$($y.Want)'" }
+        if ($y.Not -and "$out" -match $y.Not) { $why += "output mentions '$($y.Not)'" }
+        $log = ''
+        if (Test-Path $env:STUB_LOG) { $log = [System.IO.File]::ReadAllText($env:STUB_LOG) }
+        if ($y.NoCall -and $log) { $why += 'yt-dlp was called' }
+        foreach ($call in ($log -split "`n" | Where-Object { $_ })) {
+            if ($call -notmatch '--skip-download' -or $call -notmatch '--ignore-config') { $why += 'a call without --skip-download or --ignore-config' }
+            if ($call -match '(^|\s)--cookies') { $why += 'a call with cookies' }
+            if (-not $call.EndsWith("-- $zoo")) { $why += "a call for another URL: $call" }
+        }
+        $saved = Join-Path $outDir 'jNQXAC9IVRw.txt'
+        if ($y.ContainsKey('File')) {
+            $content = ''
+            if (Test-Path $saved) { $content = [System.IO.File]::ReadAllText($saved, [System.Text.Encoding]::UTF8) } else { $why += 'no file saved' }
+            foreach ($t in $y.File) { if (-not $content.Contains($t)) { $why += "file misses '$t'" } }
+            foreach ($t in $y.NotFile) { if ($content.Contains($t)) { $why += "file contains '$t'" } }
+        } elseif (Test-Path $saved) { $why += 'a file was saved' }
+        if ($why.Count -eq 0) {
+            Write-Output "PASS  subtitles: $($y.Name) (exit $code)"
+        } else {
+            $failed++
+            Write-Output "FAIL  subtitles: $($y.Name): $($why -join '; ')"
+            $out | ForEach-Object { Write-Output "        $_" }
+        }
+    }
+    Remove-Item Env:\STUB_MODE, Env:\STUB_LOG -ErrorAction SilentlyContinue
 
     # stop-hook.ps1: gets the Stop hook JSON on stdin, exits 2 (block the stop) when check.ps1 fails.
     # Start-Process with file redirects, because 2>&1 on a native command throws under 'Stop' in PS 5.1.
@@ -398,7 +527,7 @@ try {
     Remove-Item -Recurse -Force $base -ErrorAction SilentlyContinue
 }
 
-$total = $cases.Count + $hookCases.Count + $matchCases.Count + $guardCases.Count
+$total = $cases.Count + $hookCases.Count + $matchCases.Count + $guardCases.Count + $subsCases.Count
 Write-Output ""
 Write-Output "$($total - $failed)/$total cases passed"
 if ($failed) { exit 1 } else { exit 0 }

@@ -21,7 +21,8 @@ the research.
   researching UAF again. Sources: [sources.md](topics/unreal-animation-framework-combat/sources.md).
 - [How to improve this research agent](topics/improving-research-agent/report.md) (English).
   Which changes to a Claude Code research agent improve accuracy, citation faithfulness and coverage:
-  orchestrator and subagent patterns, verification, evals, hooks. Read it when you build or tune an
+  orchestrator and subagent patterns, verification, evals, hooks, and what a claim check misses
+  (omissions, weak sources, prompt injection). Read it when you build or tune an
   agent that researches and cites. It is also the engine's benchmark topic, so it gets rerun often.
   Sources: [sources.md](topics/improving-research-agent/sources.md); older findings:
   [archive.md](topics/improving-research-agent/archive.md).

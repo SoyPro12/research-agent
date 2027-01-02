@@ -118,8 +118,48 @@
 - [116] Go modules: malicious packages published on 2026-12-17 - Fencer Intel - 2026-12-17 - https://intel.fencer.dev/malware/i/go-modules-malware-2026-12-17 - read - Secondary aggregator; original advisories not opened.
 - [117] golangci-lint runs out of memory on the hosted runner (issue 5741) - GitHub (krakenhavoc/cmd_and_ctrl) - 2026-11-12 - https://github.com/krakenhavoc/cmd_and_ctrl/issues/5741 - read - Primary; one project's CI, GOMEMLIMIT effect.
 - [118] Go FAQ: virus scanners - The Go Project - undated - https://go.dev/doc/faq#virus - read - Primary; false positives on Go binaries are common.
-- [119] ProgramBench: Can Language Models Rebuild Programs From Scratch? - arXiv - 2026-05 - https://arxiv.org/abs/2605.03546 - snippet-only - Near-equal pass rates for Rust and Go. Low confidence.
-- [120] Drop template execution so the linker can prune methods (PR 1224) - GitHub (SamSaffron/term-llm) - undated - https://github.com/SamSaffron/term-llm/pull/1224 - snippet-only - 82.2 to 64.3 MB. Low confidence.
-- [121] Ubuntu 26.10 Rust Coreutils Tested - FOSS Linux - undated - https://www.fosslinux.com/162746/ubuntu-26-10-rust-coreutils-gnu-back.htm - snippet-only - cp, mv and rm moved to uutils in 26.10. Low confidence.
+- [119] ProgramBench: Can Language Models Rebuild Programs From Scratch? - arXiv - 2026-05 - https://arxiv.org/abs/2605.03546 - read (abstract and first 100,000 characters of the HTML version) - Primary; which languages models choose; no Rust-against-Go pass rate in the text read.
+- [120] Drop template execution so the linker can prune methods (PR 1224) - GitHub (SamSaffron/term-llm) - 2026-10-11 - https://github.com/SamSaffron/term-llm/pull/1224 - read - Primary; stripped Go 1.27.2 binary from 82.2 to 64.3 MB.
+- [121] Ubuntu 26.10 Rust Coreutils Tested - FOSS Linux - undated - https://www.fosslinux.com/162746/ubuntu-26-10-rust-coreutils-gnu-back.htm - snippet-only - cp, mv and rm moved to uutils in 26.10; superseded by [155].
+- [122] usage-go README - jdx/usage (GitHub) - undated - https://github.com/jdx/usage/blob/main/go/README.md - read - Primary; per-process time and size of Go argument parsers; hardware not stated.
+- [123] gdu README and benchmark charts - dundee/gdu (GitHub) - undated - https://github.com/dundee/gdu - read (README plus the bench-warm.svg and bench-cold.svg charts in docs/benchmarks) - Primary but the Go tool's own test; hyperfine, 90 GB, 400,000 files, no tool versions.
+- [124] skim v4.5.0 release notes - skim-rs (GitHub) - 2026-04-07 - https://github.com/skim-rs/skim/releases/tag/v4.5.0 - read - Primary but the Rust tool's own test; skim against fzf 0.70.0, hardware not stated.
+- [125] gitui README - gitui-org (GitHub) - undated - https://github.com/gitui-org/gitui - read - Primary but the Rust tool's own claim; gitui against lazygit, no versions.
+- [126] Kingfisher comparison - MongoDB (GitHub) - 2026-12-31 - https://github.com/mongodb/kingfisher/blob/main/docs/COMPARISON.md - read - Primary but the Rust tool's own test; median of five, rule sets differ.
+- [127] Benchmark secret scanners (PR 37) - GitHub (GSA-TTS/scanning-service) - 2026-12-11 (merged) - https://github.com/GSA-TTS/scanning-service/pull/37 - read - Primary; 20 synthetic files on one Mac, number of runs not stated.
+- [128] minification-benchmarks - privatenumber (GitHub) - 2026-11-20 - https://github.com/privatenumber/minification-benchmarks - read (first 200,000 of 247,000 characters) - Independent benchmark of JavaScript minifiers in Go and Rust.
+- [129] Size-specialized allocations - Go Blog - 2026-09-16 - https://go.dev/blog/size-specialized-allocations - read - Primary; up to 1% for allocation-heavy programs in Go 1.27.
+- [130] Issue 81132: binary size increases starting with Go 1.24 - golang/go (GitHub) - 2026-08-26 - https://github.com/golang/go/issues/81132 - read - Primary; stripped binary sizes per Go version.
+- [131] Use Go 1.27 and json v2 (PR 147) - GitHub (urlscan/urlscan-cli) - 2026-09-17 - https://github.com/urlscan/urlscan-cli/pull/147 - read - Primary; in-process benchmark against a fake server, not process startup.
+- [132] The new Go JSON API: twice as fast, or 1.5x slower? - Daniel Lemire - 2026-08-29 - https://lemire.me/blog/2026/08/29/the-new-go-json-api-twice-as-fast-or-1-5x-slower/ - read - Independent measurement on Go 1.27.0.
+- [133] Rewrite pup CLI from Go to Rust (PR 103) - GitHub (DataDog/pup) - 2026-02-22 - https://github.com/DataDog/pup/pull/103 - read (first 100,000 of about 106,000 characters) - Primary; stated goals and the author's own before/after figures.
+- [134] Rewrite the dobase CLI in Go (PR 228) - GitHub (smgdkngt/dobase) - 2026-09-29 - https://github.com/smgdkngt/dobase/pull/228 - read - Primary; Rust to Go with stated CI reasons; small project.
+- [135] Port the agent CLI to Go (PR 6) - GitHub (robmorgan/agentd) - 2026-09-30 - https://github.com/robmorgan/agentd/pull/6 - read - Primary; Rust to Go to share one codebase; small project.
+- [136] Rewrite krowk in Rust (PR 71) - GitHub (krowkcom/krowk) - 2026-09-24 - https://github.com/krowkcom/krowk/pull/71 - read (first 100,000 of about 127,000 characters) - Primary; Go to Rust; the size gain is an expectation.
+- [137] Rust migration epic (issue 634) - GitHub (shgew/togi) - 2026-10-10 - https://github.com/shgew/togi/issues/634 - read - Primary; Go to Rust move with measured GC cost, closed as completed on 2026-10-17; start date taken from a child issue.
+- [138] ADR-0001: adopt Go over Rust (PR 12) - GitHub (shsingh/pqscan) - 2026-10-15 - https://github.com/shsingh/pqscan/pull/12 - read - Primary; decision record of a small project.
+- [139] Rewrite the CLI in Go (issue 660) - GitHub (specnaut/specnaut-cli) - 2026-11-13 (closed) - https://github.com/specnaut/specnaut-cli/issues/660 - read - Primary; Go preferred over Rust, rewrite then dropped.
+- [140] Rust developers at Google twice as productive as C++ teams - The Register - 2024-03-31 - https://www.theregister.com/2024/03/31/rust_google_c - read - Secondary report of a Google talk and internal surveys; services, not CLIs.
+- [141] Issue 3933: Rust tests slower on Windows and macOS - GitHub (monumental-archive) - 2026-12-31 - https://github.com/monumental-archive/.github/issues/3933 - read - Primary; CI times of one server project, single runs.
+- [142] CI and releases run faster (PR 19) - GitHub (KaBankz/slopmax) - 2026-11-17 - https://github.com/KaBankz/slopmax/pull/19 - read - Primary; native Windows build against cargo-xwin on Linux.
+- [143] Bubble Tea v2 announcement - Charm - 2026-02-23 - https://charm.land/blog/v2/ - read - Primary (vendor); new renderer, 25,000 applications is the vendor's count.
+- [144] Bubble Tea releases - GitHub (charmbracelet) - 2027-01-01 - https://github.com/charmbracelet/bubbletea/releases - read (newest entries only) - Primary; v2.5.0 with a Windows input fix.
+- [145] ratatui crate page - docs.rs - 2026-06-19 - https://docs.rs/crate/ratatui/latest - read - Primary; 0.30.2 is the latest version.
+- [146] Ratatui 0.30 highlights - ratatui.rs - undated - https://ratatui.rs/highlights/v030/ - read - Primary; workspace split, breaking changes.
+- [147] Ratatui backend comparison - ratatui.rs - undated - https://ratatui.rs/concepts/backends/comparison/ - read - Primary; Crossterm for Windows.
+- [148] cargo-xwin README - rust-cross (GitHub) - undated - https://github.com/rust-cross/cargo-xwin - read - Primary; Windows MSVC cross-compiling and its license condition.
+- [149] cross releases - cross-rs (GitHub) - undated - https://github.com/cross-rs/cross/releases - read - Primary; v0.2.5 is the latest tag; main branch activity not checked.
+- [150] arm64 standard runners in private repositories - GitHub Changelog - 2026-01-29 - https://blog.github.com/changelog/2026-01-29-arm64-standard-runners-are-now-available-in-private-repositories/ - read - Primary; Linux and Windows ARM64 runners.
+- [151] macOS 13 runner image is closing down - GitHub Changelog - 2025-09-19 - https://blog.github.com/changelog/2025-09-19-github-actions-macos-13-runner-image-is-closing-down/ - read - Primary; end of x86_64 macOS runners after macOS 15.
+- [152] Announcing Rust 1.91.0 - Rust Blog - 2025-10-30 - https://blog.rust-lang.org/2025/10/30/Rust-1.91.0/ - read - Primary; aarch64-pc-windows-msvc to Tier 1.
+- [153] The Rust Reference: linkage - Rust project - undated - https://doc.rust-lang.org/reference/linkage.html - read (C runtimes section only) - Primary; crt-static flag.
+- [154] os/path_windows.go - The Go Project - undated - https://go.dev/src/os/path_windows.go - read - Primary (source code); long-path handling.
+- [155] Ubuntu 26.10 release notes - Canonical - 2026-10-15 - https://documentation.ubuntu.com/release-notes/26.10/ - read - Primary; all core utilities on uutils; replaces the snippet-only [121].
+- [156] Claw-SWE-Bench - arXiv - 2026-09-28 (v2) - https://arxiv.org/abs/2606.12344 - read (abstract and the per-language table in the HTML version) - Primary; issue fixing, different repositories per language.
+- [157] CVE-2026-64653: GitHub CLI path traversal - GitLab Advisory Database - 2026-10-15 - https://advisories.gitlab.com/golang/github.com/cli/cli/v2/CVE-2026-64653/ - read - Secondary; fixed in 2.97.0, CVSS 4.3.
+- [158] CVE-2026-59733: rclone serve restic - GitLab Advisory Database - 2026-08-05 - https://advisories.gitlab.com/golang/github.com/rclone/rclone/CVE-2026-59733/ - read - Secondary; fixed in 1.74.4, CVSS 8.8.
+- [159] Datadog Go binary optimization - InfoQ - 2026-03-10 - https://infoq.com/news/2026/03/datadog-go-binary-optimization/ - read - Secondary report of Datadog's work; an agent, not a small CLI.
+- [160] Reducing dependencies in sudo-rs - Prossimo - 2024-03-07 - https://memorysafety.org/blog/reducing-dependencies-in-sudo/ - read - Primary; a setuid tool, so a strict case.
+- [161] Writing a CLI tool: Rust or Go? - Reddit r/ExperiencedDevs - 2024-04-30 - https://www.reddit.com/r/ExperiencedDevs/comments/1cgys3v/writing_a_cli_tool_rust_or_go/ - read (via Firecrawl, part of the comments) - Weak (Reddit thread); opinions on delivery speed.
 
-Access: 106 read, 15 snippet-only.
+Access: 148 read, 13 snippet-only.
