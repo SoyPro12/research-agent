@@ -307,7 +307,12 @@ $subsCases = @(
     @{ Name = 'spoken language beats translation'; Mode = 'foreign'; Url = $zoo; Expect = 0; Want = 'OK: automatic subtitles (nl-orig)'; File = @(); NotFile = @() },
     @{ Name = 'rebuilds the URL from the id';     Mode = 'auto';   Url = 'https://youtu.be/jNQXAC9IVRw?t=5&list=PL1'; Expect = 0; Want = 'OK:'; File = @("Video: $zoo`n"); NotFile = @() },
     @{ Name = 'no subtitles is not an error';     Mode = 'none';   Url = $zoo; Expect = 0; Want = 'NO SUBTITLES:' },
-    @{ Name = 'unavailable video fails clearly';  Mode = 'fail';   Url = $zoo; Expect = 3; Want = "FAILED: ${zoo}: [youtube] Video unavailable" },
+    @{ Name = 'bot check is not "no subtitles"';  Mode = 'bot';    Url = $zoo; Expect = 3; Want = "FAILED: ${zoo}: [youtube] Sign in to confirm you're not a bot."; Not = 'cookies' },
+    @{ Name = 'dropped subtitles are a failure';  Mode = 'pot';    Url = $zoo; Expect = 3; Want = "FAILED: ${zoo}: [youtube] jNQXAC9IVRw: Some web client subtitles" },
+    @{ Name = 'private video is unavailable';     Mode = 'private'; Url = $zoo; Expect = 0; Want = "UNAVAILABLE: ${zoo}: [youtube] Private video"; Not = 'cookies' },
+    @{ Name = 'network error fails clearly';      Mode = 'fail';   Url = $zoo; Expect = 3; Want = "FAILED: ${zoo}: [youtube] Unable to download webpage" },
+    @{ Name = 'subtitle download refused';        Mode = 'sub429'; Url = $zoo; Expect = 3; Want = "FAILED: ${zoo}: automatic subtitles (en-orig) not saved: Unable to download video subtitles" },
+    @{ Name = 'only another language, long video'; Mode = 'other'; Url = $zoo; Expect = 0; Want = 'OK: uploaded subtitles (fr)'; File = @('[1:02:03] oui'); NotFile = @() },
     @{ Name = 'hanging yt-dlp is stopped';        Mode = 'hang';   Url = $zoo; Expect = 3; Want = "FAILED: ${zoo}: no answer"; Args = @('-TimeoutSeconds', '3') },
     @{ Name = 'yt-dlp not installed';             Mode = 'absent'; Url = $zoo; Expect = 3; Want = 'MISSING: yt-dlp' },
     @{ Name = 'other site refused';               Mode = 'auto';   Url = 'https://evil.example/watch?v=jNQXAC9IVRw'; Expect = 1; Want = 'ERROR: -Url'; NoCall = $true },
@@ -321,9 +326,21 @@ class Stub {
     static int Main(string[] a) {
         string mode = Environment.GetEnvironmentVariable("STUB_MODE");
         File.AppendAllText(Environment.GetEnvironmentVariable("STUB_LOG"), string.Join(" ", a) + "\n");
-        if (mode == "fail") { Console.Error.WriteLine("WARNING: x"); Console.Error.WriteLine("ERROR: [youtube] Video unavailable"); return 1; }
+        if (mode == "fail") { Console.Error.WriteLine("WARNING: x"); Console.Error.WriteLine("ERROR: [youtube] Unable to download webpage"); return 1; }
+        if (mode == "bot" || mode == "private") {
+            string why = mode == "bot" ? "Sign in to confirm you\u2019re not a bot." : "Private video. Sign in if you\u2019ve been granted access to this video.";
+            Console.Error.WriteLine("WARNING: [youtube] " + why + " Use --cookies-from-browser or --cookies for the authentication.");
+            Console.Error.WriteLine("WARNING: No video formats found!");
+        }
+        if (mode == "pot") { Console.Error.WriteLine("[debug] [youtube] jNQXAC9IVRw: Some web client subtitles require a PO Token which was not provided."); }
         if (mode == "hang") { System.Threading.Thread.Sleep(20000); return 0; }
         if (Array.IndexOf(a, "--print") >= 0) {
+            if (mode == "bot" || mode == "private" || mode == "pot" || mode == "other") {
+                Console.WriteLine("META {\"id\": \"jNQXAC9IVRw\", \"title\": \"youtube video #jNQXAC9IVRw\"}");
+                Console.WriteLine("MANUAL " + (mode == "other" ? "fr, de" : "NA"));
+                Console.WriteLine("AUTO NA");
+                return 0;
+            }
             string lang = mode == "foreign" ? "nl" : "en";
             Console.WriteLine("META {\"id\": \"jNQXAC9IVRw\", \"title\": \"Me \\\"at\\\" the zoo \\u00fc\", \"channel\": \"jawed\", \"upload_date\": \"20050424\", \"duration\": 19, \"language\": \"" + lang + "\"}");
             Console.WriteLine("MANUAL " + (mode == "both" ? "de, en, live_chat" : mode == "foreign" ? "en" : "NA"));
@@ -331,12 +348,14 @@ class Stub {
             return 0;
         }
         string track = a[Array.IndexOf(a, "--sub-langs") + 1];
+        if (mode == "sub429") { Console.Error.WriteLine("ERROR: Unable to download video subtitles for 'en-orig': HTTP Error 429: Too Many Requests"); return 1; }
         string head = "WEBVTT\nKind: captions\n\n";
         string auto = head + "00:00:01.200 --> 00:00:03.000 align:start\n \nall<00:00:01.500><c> right</c>\n\n"
             + "00:00:03.000 --> 00:00:03.010\nall right\n \n\n"
             + "00:00:03.010 --> 00:00:05.000\nall right\nso here we are &amp; the elephants\n\n"
             + "00:00:35.000 --> 00:00:36.000\nso here we are &amp; the elephants\nlater\n\n";
         string uploaded = head + "1\n00:01.000 --> 00:02.000\nyes\n\n2\n00:02.000 --> 00:03.000\nyes\n";
+        if (mode == "other") { uploaded = head + "01:02:03.000 --> 01:02:04.000\noui\n"; }
         File.WriteAllText("sub." + track + ".vtt", Array.IndexOf(a, "--write-auto-subs") >= 0 ? auto : uploaded);
         return 0;
     }
@@ -404,6 +423,7 @@ try {
         $why = @()
         if ($code -ne $y.Expect) { $why += "expected exit $($y.Expect), got $code" }
         if (-not ($out | Where-Object { "$_".StartsWith($y.Want) })) { $why += "no line starting with '$($y.Want)'" }
+        if ($y.Not -and "$out" -match $y.Not) { $why += "output mentions '$($y.Not)'" }
         $log = ''
         if (Test-Path $env:STUB_LOG) { $log = [System.IO.File]::ReadAllText($env:STUB_LOG) }
         if ($y.NoCall -and $log) { $why += 'yt-dlp was called' }

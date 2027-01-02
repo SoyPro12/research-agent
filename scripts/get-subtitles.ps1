@@ -11,8 +11,9 @@
   The first word of the output says what happened:
     OK            exit 0  file written; the line gives the track, the size and the path
     NO SUBTITLES  exit 0  the video has none (a transcript service will not have them either)
+    UNAVAILABLE   exit 0  private, removed, members-only or age-restricted: nobody can read it without a login
     MISSING       exit 3  yt-dlp is not installed
-    FAILED        exit 3  yt-dlp could not read the video; the line gives its error
+    FAILED        exit 3  yt-dlp could not read the video (blocked, network); the line gives its error
     ERROR         exit 1  bad arguments
   Install yt-dlp from its official package: uv tool install "yt-dlp[default]"
   Keep this file pure ASCII (Windows PowerShell 5.1).
@@ -22,7 +23,7 @@
 param(
     [string]$Url = '',
     [string]$OutDir = (Join-Path ([System.IO.Path]::GetTempPath()) 'research-subtitles'),
-    [int]$TimeoutSeconds = 120
+    [int]$TimeoutSeconds = 55
 )
 
 $ErrorActionPreference = 'Stop'
@@ -74,10 +75,24 @@ function Invoke-YtDlp([string[]]$MoreArgs, [string]$WorkDir) {
     return @{ Code = $p.ExitCode; Out = $out.Result; Err = $err.Result }
 }
 
-function Get-FirstError($run) {
-    $line = @($run.Err -split "\r?\n" | Where-Object { $_ -match '^ERROR' }) | Select-Object -First 1
+# yt-dlp's own reason, on one ASCII line. Its advice to use --cookies is cut off: this project never does.
+function Get-Reason($run) {
+    $all = @($run.Err -split "\r?\n")
+    $line = @($all | Where-Object { $_ -match '^ERROR' }) | Select-Object -First 1
+    if (-not $line) { $line = @($all | Where-Object { $_ -match '^WARNING: \[youtube\]' }) | Select-Object -First 1 }
+    if (-not $line) { $line = @($all | Where-Object { $_ -match 'PO Token' }) | Select-Object -First 1 }
     if (-not $line) { $line = "yt-dlp stopped with exit code $($run.Code)" }
-    return ($line -replace '^ERROR:\s*', '')
+    $line = $line -replace '^(ERROR|WARNING):\s*', '' -replace '^\[debug\]\s*', '' -replace '\s*Use --cookies.*$', ''
+    return ($line -replace '[^\x20-\x7E]+', "'")
+}
+
+# Reports a video yt-dlp could not open and ends the script. 'try again later' is YouTube's rate limit, not a dead video.
+function Exit-Unreadable($run) {
+    $reason = Get-Reason $run
+    $gone = 'private video|video unavailable|has been removed|no longer available|been terminated|members-only|members on level|confirm your age|live event will begin|premieres in'
+    if ($reason -match $gone -and $reason -notmatch 'try again later') { Write-Output "UNAVAILABLE: ${videoUrl}: $reason"; exit 0 }
+    Write-Output "FAILED: ${videoUrl}: $reason"
+    exit 3
 }
 
 # 'en-orig, en' -> @('en-orig', 'en'). Only plain language codes: they go back to yt-dlp as an argument.
@@ -140,14 +155,17 @@ $work = Join-Path ([System.IO.Path]::GetTempPath()) ('ra-subs-' + [guid]::NewGui
 New-Item -ItemType Directory -Force $work | Out-Null
 try {
     # 1. What is there? The JSON is ASCII (yt-dlp escapes the rest), so the console code page does not matter.
-    $list = Invoke-YtDlp @('--print', 'META %(.{id,title,channel,upload_date,duration,language})j',
+    # -v, because yt-dlp mentions subtitles it drops for want of a PO token only there.
+    $list = Invoke-YtDlp @('-v', '--print', 'META %(.{id,title,channel,upload_date,duration,language})j',
         '--print', 'MANUAL %(subtitles)l', '--print', 'AUTO %(automatic_captions)l') $work
     $metaLine = [regex]::Match($list.Out, '(?m)^META (\{.*\})\r?$')
-    if ($list.Code -ne 0 -or -not $metaLine.Success) { Write-Output "FAILED: ${videoUrl}: $(Get-FirstError $list)"; exit 3 }
+    if ($list.Code -ne 0 -or -not $metaLine.Success) { Exit-Unreadable $list }
     $meta = $metaLine.Groups[1].Value | ConvertFrom-Json
     $manual = @(Get-Tracks $list.Out 'MANUAL')
     $autoTracks = @(Get-Tracks $list.Out 'AUTO')
     if ($manual.Count -eq 0 -and $autoTracks.Count -eq 0) {
+        # --ignore-no-formats-error turns 'not a bot' and 'private video' into warnings with exit code 0.
+        if ($list.Err -match 'No video formats found|subtitles require a PO Token|missing subtitles languages') { Exit-Unreadable $list }
         Write-Output "NO SUBTITLES: $videoUrl has no uploaded or automatic subtitles"
         exit 0
     }
@@ -178,7 +196,7 @@ try {
     if ($isAuto) { $kindArg = '--write-auto-subs'; $kind = 'automatic' }
     $get = Invoke-YtDlp @($kindArg, '--sub-langs', $track, '--sub-format', 'vtt', '-o', 'sub.%(ext)s') $work
     $file = Get-ChildItem $work -Filter 'sub*.vtt' -File | Select-Object -First 1
-    if (-not $file) { Write-Output "FAILED: ${videoUrl}: $kind subtitles ($track) not saved: $(Get-FirstError $get)"; exit 3 }
+    if (-not $file) { Write-Output "FAILED: ${videoUrl}: $kind subtitles ($track) not saved: $(Get-Reason $get)"; exit 3 }
     $text = Convert-Vtt ([System.IO.File]::ReadAllText($file.FullName, [System.Text.Encoding]::UTF8)) $isAuto
     if ($text.Count -eq 0) { Write-Output "NO SUBTITLES: $videoUrl has a $kind track ($track) without text"; exit 0 }
 

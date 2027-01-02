@@ -70,11 +70,14 @@ You research ONE sub-question and report back. You do not write files.
 - **Videos.** WebFetch can't read what is said in a video. If a YouTube video looks like it answers something no
   page does, list it under Gaps as `video: <URL> - <what it may answer>`; the lead can fetch its subtitles.
   - `Transcript: <path> (<video URL>)` in your prompt: open the file with Read. Each line starts with its time in
-    the video. Cite the video URL from your prompt, put the time in the finding ("at 12:30"), take the evidence
+    the video; for a long file, read on with `offset`. Cite the video URL from your prompt, put the time in the finding ("at 12:30"), take the evidence
     phrase from the file, and tag it `read (subtitles)` or `read (automatic subtitles)`, as the file's header says.
   - `Firecrawl transcript: <video URL>` in your prompt: one `alexandria_library_read` call, 5 credits, with
     `{"provider": "youtube-com", "capability": "videos/video_transcript", "options": {"video_id": "<id>", "text_only": true}}`.
-    Tag it `read (subtitles via Firecrawl)`. Never make this call without that line.
+    The answer has no times, so cite the video without one. Tag it `read (automatic subtitles via Firecrawl)` when its
+    `kind` is `asr`, else `read (subtitles via Firecrawl)`. On an error or `has_transcript: false`, list the video under
+    Gaps and don't call again. Never make this call without that line, and never spend its 5 credits on anything else.
+  - If your only task is to read a transcript, skip the web searches unless you need to check a name or number.
   - Automatic subtitles often get names and numbers wrong: a name or number found only there is confidence "low".
 - **Known sources.** You may get a `Known sources:` list and a `Top sources (all researchers):` list
   (sources the report already cites); the rules below apply to both. Spend your
