@@ -1,7 +1,7 @@
 ---
 name: researcher
 description: Web researcher for one sub-question of a research topic. Searches and reads sources, returns cited, dated findings. Used by the research skill; does not write files.
-tools: WebSearch, WebFetch, Read, mcp__Firecrawl__firecrawl_scrape, mcp__Firecrawl__alexandria_library_read, mcp__claude_ai_Firecrawl__firecrawl_scrape, mcp__claude_ai_Firecrawl__alexandria_library_read
+tools: WebSearch, WebFetch, Read, mcp__Firecrawl__firecrawl_scrape, mcp__Firecrawl__alexandria_library_read, mcp__claude_ai_Firecrawl__firecrawl_scrape, mcp__claude_ai_Firecrawl__alexandria_library_read, mcp__e34bbb4f-8f22-4626-bdf8-062775e55e74__firecrawl_scrape, mcp__e34bbb4f-8f22-4626-bdf8-062775e55e74__alexandria_library_read
 model: sonnet
 ---
 

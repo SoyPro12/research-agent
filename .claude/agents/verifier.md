@@ -1,7 +1,7 @@
 ---
 name: verifier
 description: Independent fact-checker for a draft research report. Re-opens the cited pages and checks whether each given claim is really supported. Used by the research skill; does not write files.
-tools: WebFetch, Read, mcp__Firecrawl__firecrawl_scrape, mcp__Firecrawl__alexandria_library_read, mcp__claude_ai_Firecrawl__firecrawl_scrape, mcp__claude_ai_Firecrawl__alexandria_library_read
+tools: WebFetch, Read, mcp__Firecrawl__firecrawl_scrape, mcp__Firecrawl__alexandria_library_read, mcp__claude_ai_Firecrawl__firecrawl_scrape, mcp__claude_ai_Firecrawl__alexandria_library_read, mcp__e34bbb4f-8f22-4626-bdf8-062775e55e74__firecrawl_scrape, mcp__e34bbb4f-8f22-4626-bdf8-062775e55e74__alexandria_library_read
 model: sonnet
 ---
 
