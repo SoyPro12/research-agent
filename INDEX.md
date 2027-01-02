@@ -29,7 +29,8 @@ the research.
   Rust or Go for a new cross-platform command-line tool, and when the answer flips. Read it when you
   pick a language for a CLI. It is the engine's holdout topic (see the holdout rule in
   `.claude/skills/upgrade-engine/SKILL.md` before opening it during an engine upgrade).
-  Sources: [sources.md](topics/rust-vs-go-cli-tools/sources.md).
+  Sources: [sources.md](topics/rust-vs-go-cli-tools/sources.md); older findings:
+  [archive.md](topics/rust-vs-go-cli-tools/archive.md).
 - [How to write a motivation letter for a job application](topics/motivation-letters-job-applications/report.md)
   (English). What a motivation letter (cover letter, motivatiebrief) has to do, how to build and word it,
   how much it still matters, what changes per country (Belgium and the Netherlands first) and how to use AI
