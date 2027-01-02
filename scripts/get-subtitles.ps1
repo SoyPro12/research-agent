@@ -68,7 +68,7 @@ function Invoke-YtDlp([string[]]$MoreArgs, [string]$WorkDir) {
     $out = $p.StandardOutput.ReadToEndAsync()
     $err = $p.StandardError.ReadToEndAsync()
     if (-not $p.WaitForExit($TimeoutSeconds * 1000)) {
-        try { $p.Kill() } catch { }
+        try { $p.Kill(); $null = $p.WaitForExit(5000) } catch { }
         return @{ Code = -1; Out = ''; Err = "ERROR: no answer within $TimeoutSeconds seconds" }
     }
     return @{ Code = $p.ExitCode; Out = $out.Result; Err = $err.Result }
