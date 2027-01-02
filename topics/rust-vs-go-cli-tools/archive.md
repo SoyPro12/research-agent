@@ -118,3 +118,11 @@ The last run was the same day (2026-11-26, engine v1.18.0). This update run used
 - **New:** a same-tool jq-clone benchmark and the Benchmarks Game as an upper bound (Performance) [73][74]; mcpzip's stated reasons, a non-CLI Rust-to-Go write-up, Go's CLI page and JetBrains' 2026 adoption intent (Adoption) [48][75]-[77]; dist's Windows signing, GoReleaser 2026 releases, Go 1.26 cgo and Windows changes, clap/cobra/urfave versions and the 459-day certificate cap (Developer speed and distribution) [52][78]-[84]; Rust CI build cost, a Python CLI with the same Defender detection, and GoReleaser's cgo limits (Counter-evidence) [31][85][86]; two new disagreements (size of the speed gap, EV and SmartScreen).
 - **Revised:** Summary bullet 3 adds the jq-clone pair [73]; Summary bullet 6 adds dist's Windows signing [80]; the open question on same-tool benchmarks now names [73].
 - **Settled:** none.
+
+## Archived 2027-01-02 (engine v2.3.0)
+Claims from the v2.2.0 report that the v2.3.0 update replaced or removed.
+- Summary: hashing and plain CPU loops were about equal in Rust and Go [90]. The hashing figures are still in the report's table.
+- Go releases: cheaper small allocations were expected to give allocation-heavy programs about 1%, for about 60 KB of extra binary size [88]. Replaced by the Go team's later post and measured sizes [129][130].
+- Rust to Go: "in small projects and without stated reasons" [97][98][99]. Two projects with stated reasons were found since [134][135].
+- Agents: ProgramBench reportedly shows a tie between Rust and Go (snippet only) [119]. The text that was read gives no such pass rates.
+- Ubuntu 26.10 reportedly moved `cp`, `mv` and `rm` to Rust (snippet only) [121]. Confirmed in the release notes [155].
